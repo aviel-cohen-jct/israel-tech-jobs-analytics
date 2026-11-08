@@ -12,10 +12,10 @@
 
 | | |
 |---|---|
-| **שלב נוכחי** | שלב 1: Setup ואימות מקורות (כמעט הושלם) |
-| **מה עובד** | שלד הפרויקט, PostgreSQL ב-Docker, חיבור מהקוד ל-DB, 2 בדיקות עוברות |
-| **הצעד הבא** | חיבור ל-GitHub ודחיפת הקוד |
-| **אחריו** | החלטה איפה ירוץ האיסוף היומי (Q-01), ואז שלב 2: שכבת Raw ואיסוף מ-Greenhouse |
+| **שלב נוכחי** | שלב 1: Setup ואימות מקורות ✅ הושלם |
+| **מה עובד** | שלד הפרויקט, PostgreSQL ב-Docker, חיבור מהקוד ל-DB, 2 בדיקות עוברות, הקוד ב-GitHub (מאגר פרטי) |
+| **הצעד הבא** | החלטה איפה ירוץ האיסוף היומי (Q-01) |
+| **אחריו** | שלב 2: שכבת Raw ואיסוף מ-Greenhouse |
 
 ---
 
@@ -127,6 +127,8 @@ data-intelligence-project/
 **Commits**
 - `b8ea5a0`: Initial project setup
 - `b0fe50e`: Normalize line endings to LF
+- `0ab3f1a`: README עם תיעוד והתקדמות
+- הקוד נדחף למאגר פרטי ב-GitHub: `aviel-cohen-jct/data-intelligence-project`
 
 ---
 
