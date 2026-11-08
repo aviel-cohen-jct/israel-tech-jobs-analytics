@@ -1,6 +1,6 @@
 <div dir="rtl">
 
-# Data Intelligence Platform – Israeli Tech Job Market Analytics
+# Israel Tech Jobs Analytics
 
 מערכת End-to-End שאוספת משרות הייטק בישראל ממערכות גיוס (ATS), מעבדת אותן, שומרת אותן ב-PostgreSQL ומציגה תובנות דרך API ו-Dashboard.
 
@@ -63,7 +63,7 @@ uv run ruff check .
 <div dir="ltr">
 
 ```
-data-intelligence-project/
+israel-tech-jobs-analytics/ # (local folder is named data-intelligence-project)
 ├── src/jobmarket/          # The Python package (all application code lives here)
 │   ├── config.py           #   Reads settings from .env
 │   └── db.py               #   Creates the database connection
@@ -128,7 +128,8 @@ data-intelligence-project/
 - `b8ea5a0`: Initial project setup
 - `b0fe50e`: Normalize line endings to LF
 - `0ab3f1a`: README עם תיעוד והתקדמות
-- הקוד נדחף למאגר פרטי ב-GitHub: `aviel-cohen-jct/data-intelligence-project`
+- הקוד נדחף למאגר פרטי ב-GitHub.
+- **שינוי שם:** המאגר נקרא עכשיו `aviel-cohen-jct/israel-tech-jobs-analytics`, כי השם הקודם היה כללי מדי. התיקייה במחשב נשארה `data-intelligence-project`, ושם חבילת הקוד נשאר `jobmarket`. ל-Docker Compose נקבע שם פרויקט קבוע, כדי שלא יהיה תלוי בשם התיקייה.
 
 ---
 

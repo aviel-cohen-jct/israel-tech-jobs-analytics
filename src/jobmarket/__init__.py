@@ -1,1 +1,1 @@
-"""Data Intelligence Platform - Israeli tech job market analytics."""
+"""Israel Tech Jobs Analytics - Israeli tech job market data platform."""

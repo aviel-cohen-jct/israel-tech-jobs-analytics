@@ -1,7 +1,7 @@
 [project]
 name = "jobmarket"
 version = "0.1.0"
-description = "Data Intelligence Platform - Israeli tech job market analytics"
+description = "Israel Tech Jobs Analytics - Israeli tech job market data platform"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

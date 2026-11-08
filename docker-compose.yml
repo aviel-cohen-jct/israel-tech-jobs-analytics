@@ -1,3 +1,6 @@
+# Fixed project name, so containers/volumes don't depend on the local folder name.
+name: israel-tech-jobs-analytics
+
 services:
   db:
     image: postgres:16

@@ -2,7 +2,9 @@
 
 # Software Requirements Specification (SRS)
 
-## Data Intelligence Platform – Israeli Tech Job Market Analytics
+## Israel Tech Jobs Analytics
+
+**מאגר:** `israel-tech-jobs-analytics` · **חבילת קוד:** `jobmarket`
 
 | | |
 |---|---|
@@ -300,7 +302,7 @@ companies.yaml
 <div dir="ltr">
 
 ```
-data-intelligence-project/
+israel-tech-jobs-analytics/
 ├── src/jobmarket/
 │   ├── config.py
 │   ├── connectors/        # base.py, greenhouse.py, comeet.py, lever.py
