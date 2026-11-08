@@ -1,0 +1,27 @@
+# Companies to collect from. Each entry was verified manually against the ATS endpoint.
+# israel_jobs_at_verification is a rough snapshot for reference only, not used by code.
+#
+# ats: greenhouse | comeet | lever
+# Greenhouse endpoint: https://boards-api.greenhouse.io/v1/boards/{board_token}/jobs?content=true
+
+verified_on: 2026-11-08
+
+companies:
+  - { name: Wiz,               ats: greenhouse, board_token: wizinc,           israel_jobs_at_verification: 27, enabled: true }
+  - { name: Cato Networks,     ats: greenhouse, board_token: catonetworks,     israel_jobs_at_verification: 36, enabled: true }
+  - { name: Taboola,           ats: greenhouse, board_token: taboola,          israel_jobs_at_verification: 29, enabled: true }
+  - { name: AppsFlyer,         ats: greenhouse, board_token: appsflyer,        israel_jobs_at_verification: 27, enabled: true }
+  - { name: Similarweb,        ats: greenhouse, board_token: similarweb,       israel_jobs_at_verification: 25, enabled: true }
+  - { name: Payoneer,          ats: greenhouse, board_token: payoneer,         israel_jobs_at_verification: 21, enabled: true }
+  - { name: JFrog,             ats: greenhouse, board_token: jfrog,            israel_jobs_at_verification: 21, enabled: true }
+  - { name: Riskified,         ats: greenhouse, board_token: riskified,        israel_jobs_at_verification: 14, enabled: true }
+  - { name: Via,               ats: greenhouse, board_token: via,              israel_jobs_at_verification: 12, enabled: true }
+  - { name: Gong,              ats: greenhouse, board_token: gongio,           israel_jobs_at_verification: 11, enabled: true }
+  - { name: Forter,            ats: greenhouse, board_token: forter,           israel_jobs_at_verification: 9,  enabled: true }
+  - { name: Axonius,           ats: greenhouse, board_token: axonius,          israel_jobs_at_verification: 7,  enabled: true }
+  - { name: Transmit Security, ats: greenhouse, board_token: transmitsecurity, israel_jobs_at_verification: 7,  enabled: true }
+  - { name: Yotpo,             ats: greenhouse, board_token: yotpo,            israel_jobs_at_verification: 7,  enabled: true }
+  - { name: Orca Security,     ats: greenhouse, board_token: orcasecurity,     israel_jobs_at_verification: 4,  enabled: true }
+  - { name: BigID,             ats: greenhouse, board_token: bigid,            israel_jobs_at_verification: 3,  enabled: true }
+  - { name: Nanit,             ats: greenhouse, board_token: nanit,            israel_jobs_at_verification: 2,  enabled: true }
+  - { name: Torq,              ats: greenhouse, board_token: torq,             israel_jobs_at_verification: 1,  enabled: true }
