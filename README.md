@@ -12,10 +12,10 @@
 
 | | |
 |---|---|
-| **שלב נוכחי** | שלב 2, חצי א': איסוף מקומי ✅ הושלם. ⏸️ נקודת עצירה לסקירה |
-| **מה עובד** | איסוף אמיתי מ-18 חברות ב-Greenhouse, כ-1,000 משרות, לשכבה הגולמית במסד הנתונים המקומי. משרות שלא השתנו לא נשמרות פעמיים. 23 בדיקות עוברות |
-| **הצעד הבא** | שלב 2, חצי ב': האיסוף היומי בענן (חשבון Neon ו-GitHub Actions) |
-| **אחריו** | שלב 3: עיבוד, ניקוי ושכבה נקייה |
+| **שלב נוכחי** | שלב 2: שכבה גולמית ואיסוף ✅ הושלם |
+| **מה עובד** | **איסוף יומי אוטומטי בענן:** GitHub Actions אוסף כל יום ב-05:00 UTC מ-18 חברות, כ-1,000 משרות, ושומר ב-Neon. בדיקות אוטומטיות רצות בכל העלאה. 28 בדיקות עוברות |
+| **לבדוק** | שהריצה המתוזמנת הראשונה (2026-11-10, 05:00 UTC) הצליחה. ב-GitHub: לשונית **Actions** ← **Daily collection** |
+| **הצעד הבא** | שלב 3: עיבוד, ניקוי ושכבה נקייה |
 
 ---
 
@@ -221,7 +221,7 @@ israel-tech-jobs-analytics/ # (local folder is named data-intelligence-project)
 - **נפח:** 1,017 משרות תופסות כ-5MB. מסד נתונים ריק תופס בערך 8MB בפני עצמו.
 - **הערכה:** אם כ-3% מהמשרות משתנות או נוספות ביום, זה בערך 100MB בשנה, הרבה מתחת למגבלה של 1GB.
 
-### 2026-11-09: שלב 2, חצי ב': הכנה לענן (בתהליך)
+### 2026-11-09: שלב 2, חצי ב': איסוף יומי בענן ✅
 
 **מה נבנה:**
 - **`.github/workflows/ci.yml`:** בדיקות אוטומטיות בכל העלאה ל-GitHub. כולל בדיקת איכות קוד, יצירת טבלאות ו-28 בדיקות, על מסד נתונים זמני.
@@ -242,6 +242,29 @@ israel-tech-jobs-analytics/ # (local folder is named data-intelligence-project)
 - **CI (Continuous Integration):** בדיקה אוטומטית של כל שינוי בקוד, ברגע שהוא מועלה.
 - **Workflow:** קובץ שמתאר ל-GitHub Actions מה להריץ ומתי.
 - **Cron:** תחביר לתזמון. `0 5 * * *` פירושו "כל יום, בדקה 0 של שעה 5".
+
+**ההרצה הראשונה בענן (ידנית, דרך Run workflow):**
+
+| run_id | status | environment | jobs_seen | new_payloads | db_size |
+|---|---|---|---|---|---|
+| 1 | success | production | 1020 | 1020 | 13 MB |
+
+- הריצה לקחה 52 שניות. האימות נעשה עם שאילתה ב-SQL Editor של Neon.
+- **תיקון אחרי ההרצה:** GitHub הזהיר שהרכיבים `actions/checkout` ו-`setup-uv` בנויים על Node.js 20, שיוצא משימוש. עודכנו ל-`checkout@v5` ול-`setup-uv@v7`.
+
+**איך מריצים איסוף ידני בענן:** ב-GitHub, לשונית **Actions** ← **Daily collection** ← **Run workflow** ← **Run workflow**.
+
+**איך בודקים את הנתונים בענן:** ב-Neon, **SQL Editor**, ומריצים למשל:
+
+<div dir="ltr">
+
+```sql
+SELECT run_id, status, environment, stats->>'jobs_seen' AS jobs_seen,
+       stats->>'new_payloads' AS new_payloads, pg_size_pretty(db_size_bytes) AS db_size
+FROM raw.ingestion_runs ORDER BY run_id DESC;
+```
+
+</div>
 
 ---
 
