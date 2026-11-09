@@ -22,6 +22,7 @@
 | 1.0 | אפיון ראשוני |
 | 2.0 | נסגרו מקור הנתונים ומודל ה-snapshots. שכר הוסר מגרסה 1. נוספו נרמול עברית ואנגלית, Alembic ותזמון. מבנה התיקיות פושט. |
 | 2.1 | נסגרה Q-01: האיסוף היומי רץ בענן (GitHub Actions ו-Neon). נוספו הפרדה בין סביבות (סעיף 4.0), חיסכון בנפח (D-12) ומעקב נפח (D-13). שכבת ה-Raw עוצבה מחדש בהתאם. |
+| 2.2 | PostgreSQL 18 בכל הסביבות, כדי להתאים ל-Neon, שבו נוצר הפרויקט על גרסה 18. |
 
 ---
 
@@ -108,7 +109,7 @@ Title, Company, Location, Description, Department, Employment Type, Workplace Ty
 | | פיתוח | ייצור |
 |---|---|---|
 | **מיקום** | המחשב המקומי | ענן |
-| **מסד נתונים** | PostgreSQL 16 ב-Docker Compose (פורט 5433) | Neon, PostgreSQL מנוהל, תוכנית חינמית |
+| **מסד נתונים** | PostgreSQL 18 ב-Docker Compose (פורט 5433) | Neon, PostgreSQL 18 מנוהל, תוכנית חינמית |
 | **מי מריץ** | המפתח, ידנית (`uv run ...`) | GitHub Actions, אוטומטית פעם ביום |
 | **נתונים** | נתוני ניסיון. מותר למחוק | ההיסטוריה האמיתית. לא נוגעים ידנית |
 | **צרכנים** | בדיקות ופיתוח | Power BI |
@@ -334,7 +335,7 @@ companies.yaml
 | ניהול סביבה ותלויות | uv (`pyproject.toml` ו-`uv.lock`) |
 | HTTP | httpx, tenacity |
 | עיבוד | Pandas (לפי הצורך), Pydantic |
-| DB | PostgreSQL 16: Docker בפיתוח, Neon בייצור |
+| DB | PostgreSQL 18 בכל הסביבות: Docker בפיתוח, Neon בייצור, שירות זמני ב-CI |
 | ORM / Migrations | SQLAlchemy 2.x, Alembic |
 | API | FastAPI, Uvicorn |
 | תזמון | GitHub Actions (cron) |

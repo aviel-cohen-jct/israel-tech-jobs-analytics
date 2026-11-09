@@ -3,7 +3,7 @@ name: israel-tech-jobs-analytics
 
 services:
   db:
-    image: postgres:16
+    image: postgres:18 # same major version as production (Neon)
     container_name: jobmarket-db
     restart: unless-stopped
     environment:
@@ -13,7 +13,8 @@ services:
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      # Postgres 18+ images keep data under /var/lib/postgresql/<version>/, so mount the parent.
+      - pgdata:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s

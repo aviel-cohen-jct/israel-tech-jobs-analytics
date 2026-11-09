@@ -147,7 +147,7 @@ israel-tech-jobs-analytics/ # (local folder is named data-intelligence-project)
 - נוצר Git repo מקומי.
 - נבנה שלד הפרויקט: `pyproject.toml`, חבילת `src/jobmarket`, תיקיית בדיקות.
 - הותקנו הספריות: httpx, SQLAlchemy, psycopg, Pydantic, pydantic-settings ו-PyYAML. לפיתוח: pytest ו-ruff.
-- PostgreSQL 16 רץ ב-Docker Compose על פורט 5433.
+- PostgreSQL 16 רץ ב-Docker Compose על פורט 5433. (עודכן מאוחר יותר ל-18, ראו 2026-11-09.)
 - שתי בדיקות עוברות:
   - `test_config`: ההגדרות נקראות נכון.
   - `test_db_connection`: הקוד מתחבר ל-PostgreSQL האמיתי ומקבל תשובה.
@@ -220,6 +220,28 @@ israel-tech-jobs-analytics/ # (local folder is named data-intelligence-project)
 - **החיסכון עובד:** בריצה השנייה שום דבר לא נשמר פעמיים.
 - **נפח:** 1,017 משרות תופסות כ-5MB. מסד נתונים ריק תופס בערך 8MB בפני עצמו.
 - **הערכה:** אם כ-3% מהמשרות משתנות או נוספות ביום, זה בערך 100MB בשנה, הרבה מתחת למגבלה של 1GB.
+
+### 2026-11-09: שלב 2, חצי ב': הכנה לענן (בתהליך)
+
+**מה נבנה:**
+- **`.github/workflows/ci.yml`:** בדיקות אוטומטיות בכל העלאה ל-GitHub. כולל בדיקת איכות קוד, יצירת טבלאות ו-28 בדיקות, על מסד נתונים זמני.
+- **`.github/workflows/collect.yml`:** איסוף יומי ב-05:00 UTC, וגם בלחיצת כפתור. יוצר או מעדכן את הטבלאות ב-Neon, ואז מריץ `jobmarket collect`.
+- **המרת כתובת אוטומטית:** הקוד מקבל את כתובת החיבור כמו ש-Neon נותן אותה (`postgresql://...`).
+
+**חשבון Neon:**
+- נפתח פרויקט ב-Neon, עם ענף `production`.
+- כתובת החיבור נשמרת **רק** כ-GitHub Secret בשם `DATABASE_URL`. היא לא נמצאת בקוד, לא בקבצים ולא במחשב המקומי.
+- נבחר **חיבור ישיר**, בלי Connection pooling, כי אצלנו יש חיבור אחד ביום.
+
+**החלטה: PostgreSQL 18 בכל הסביבות.**
+- הפרויקט ב-Neon נוצר על גרסה 18, ואצלנו היה 16. כדי שהפיתוח יהיה זהה לייצור, עדכנו את Docker ואת ה-CI ל-18.
+- מסד הנתונים המקומי נמחק ונבנה מחדש. נמחקו רק נתוני ניסיון, ונאספו מחדש מיד (1,020 משרות).
+- **פרט טכני:** בגרסה 18, תמונת Docker של PostgreSQL שומרת נתונים בנתיב אחר. לכן הכונן מחובר עכשיו ל-`/var/lib/postgresql`, ולא ל-`/var/lib/postgresql/data`.
+
+**מושגים:**
+- **CI (Continuous Integration):** בדיקה אוטומטית של כל שינוי בקוד, ברגע שהוא מועלה.
+- **Workflow:** קובץ שמתאר ל-GitHub Actions מה להריץ ומתי.
+- **Cron:** תחביר לתזמון. `0 5 * * *` פירושו "כל יום, בדקה 0 של שעה 5".
 
 ---
 
