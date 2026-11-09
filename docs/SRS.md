@@ -8,8 +8,8 @@
 
 | | |
 |---|---|
-| **גרסה** | 2.0 |
-| **תאריך** | 2026-11-08 |
+| **גרסה** | 2.1 |
+| **תאריך** | 2026-11-09 |
 | **סטטוס** | טיוטה לאישור |
 | **סוג הפרויקט** | End-to-End Data Engineering & Analytics Platform (פרויקט פורטפוליו) |
 | **שפה עיקרית** | Python |
@@ -21,6 +21,7 @@
 |---|---|
 | 1.0 | אפיון ראשוני |
 | 2.0 | נסגרו מקור הנתונים ומודל ה-snapshots. שכר הוסר מגרסה 1. נוספו נרמול עברית ואנגלית, Alembic ותזמון. מבנה התיקיות פושט. |
+| 2.1 | נסגרה Q-01: האיסוף היומי רץ בענן (GitHub Actions ו-Neon). נוספו הפרדה בין סביבות (סעיף 4.0), חיסכון בנפח (D-12) ומעקב נפח (D-13). שכבת ה-Raw עוצבה מחדש בהתאם. |
 
 ---
 
@@ -62,12 +63,14 @@
 | D-03 | מודל snapshots: לכל משרה נשמרים `first_seen_at`, `last_seen_at` ו-`closed_at`. האיסוף רץ פעם ביום. | המקורות מחזירים רק משרות שפתוחות כרגע, בלי היסטוריה. ההיסטוריה נבנית מהאיסוף שלנו. |
 | D-04 | משרה נסגרת רק כשהיא חסרה ב**ריצה מוצלחת** של אותה חברה. | כדי שכשל באיסוף לא יסגור בטעות את כל המשרות של החברה. |
 | D-05 | משרות שנמצאו בריצה הראשונה מקבלות את הדגל `seen_in_first_run`, ולא נכללות בחישובי משך פתיחה. **חריג:** כשהמקור מספק תאריך פרסום אמין (ב-Greenhouse יש `first_published`), משתמשים בו כתאריך הפתיחה. | תאריך הפתיחה האמיתי שלהן לא ידוע, והן היו מעוותות את הממוצעים. |
-| D-06 | בגרסה 1 אין טבלת היסטוריית שינויים במודעה. מספיק `content_hash`. | שכבת ה-Raw כבר שומרת כל משיכה, כך שההיסטוריה לא הולכת לאיבוד. |
+| D-06 | בשכבת ה-Clean אין טבלת היסטוריית שינויים במודעה. מספיק `content_hash`. | שכבת ה-Raw שומרת כל גרסה של כל מודעה (D-12), כך שההיסטוריה לא הולכת לאיבוד. |
 | D-07 | שכר לא נכלל בגרסה 1. | כמעט אף מודעה בישראל לא מפרסמת שכר. |
 | D-08 | נרמול דו-לשוני (עברית ואנגלית) למיקומים, לטכנולוגיות ולתפקידים, לפי מילונים מוגדרים. | מודעות מופיעות בשתי השפות ועם הרבה וריאציות כתיב. |
 | D-09 | Migrations באמצעות Alembic. | זה הסטנדרט לעבודה עם SQLAlchemy. |
-| D-10 | ה-ETL מתוזמן על ידי APScheduler בתוך קונטיינר ב-Docker Compose. GitHub Actions משמש ל-CI בלבד. | GitHub Actions לא יכול לגשת ל-DB מקומי. ראו את השאלה הפתוחה Q-01. |
+| D-10 | **שתי סביבות** (סעיף 4.0). **פיתוח:** במחשב המקומי, עם PostgreSQL ב-Docker. **ייצור:** GitHub Actions מריץ איסוף ו-ETL פעם ביום, וכותב ל-PostgreSQL מנוהל בחינם ב-Neon. Power BI קורא מ-Neon. *(סוגר את Q-01)* | איסוף שתלוי במחשב האישי יוצר חורים בנתונים בכל יום שהמחשב כבוי, ושרת חיצוני לא יכול לכתוב למחשב ביתי. ההפרדה מגינה על הנתונים האמיתיים מפני באגים בזמן פיתוח. |
 | D-11 | מבנה פרויקט `src/` עם חבילה אחת. מפצלים רק כשיש צורך אמיתי. | בלי תיקיות ריקות ובלי עומק מיותר. |
+| D-12 | **חיסכון בנפח:** בכל משיכה נשמרים פרטי המשיכה ורשימת המזהים של המשרות שנראו. התוכן המלא של משרה נשמר רק כשהיא חדשה או שהתוכן שלה השתנה (לפי hash). | רוב המשרות לא משתנות מיום ליום. שמירה של כל התשובה בכל יום הייתה ממלאת את מגבלת ה-1GB של Neon תוך חודשים. כך עדיין אפשר לשחזר את כל ההיסטוריה ולהריץ את ה-ETL מחדש. |
+| D-13 | **מעקב נפח:** בכל ריצה נרשם גודל מסד הנתונים. מעל 80% מהמגבלה נרשמת אזהרה בדוח הריצה. | כשמגיעים למגבלה ב-Neon, כתיבות נכשלות. עדיף לדעת מראש. |
 
 ---
 
@@ -90,7 +93,7 @@
 ### 3.3 סינון
 
 - נשמרות רק משרות שהמיקום שלהן בישראל, או משרות remote שמשויכות לישראל.
-- **כל** התגובה נשמרת בשכבת ה-Raw לפני הסינון, כדי שאפשר יהיה לשנות את כללי הסינון בהמשך.
+- **כל** המשרות, כולל משרות מחוץ לישראל, נשמרות בשכבת ה-Raw לפני הסינון (בכפוף ל-D-12), כדי שאפשר יהיה לשנות את כללי הסינון בהמשך.
 
 ### 3.4 שדות יעד (ככל שהמקור מספק)
 
@@ -99,6 +102,38 @@ Title, Company, Location, Description, Department, Employment Type, Workplace Ty
 ---
 
 ## 4. ארכיטקטורה
+
+### 4.0 סביבות
+
+| | פיתוח | ייצור |
+|---|---|---|
+| **מיקום** | המחשב המקומי | ענן |
+| **מסד נתונים** | PostgreSQL 16 ב-Docker Compose (פורט 5433) | Neon, PostgreSQL מנוהל, תוכנית חינמית |
+| **מי מריץ** | המפתח, ידנית (`uv run ...`) | GitHub Actions, אוטומטית פעם ביום |
+| **נתונים** | נתוני ניסיון. מותר למחוק | ההיסטוריה האמיתית. לא נוגעים ידנית |
+| **צרכנים** | בדיקות ופיתוח | Power BI |
+| **כתובת ה-DB** | קובץ `.env` | GitHub Secret בשם `DATABASE_URL` |
+
+הקוד זהה בשתי הסביבות. ההבדל היחיד הוא כתובת מסד הנתונים.
+
+<div dir="ltr">
+
+```
+ PRODUCTION (cloud, daily)                             DEVELOPMENT (local PC)
+┌───────────────────────────────────────────┐        ┌───────────────────────────┐
+│ GitHub Actions (collect.yml, cron)        │        │ code + tests (uv run)     │
+│   collect → raw → ETL → clean → analytics │        │        │                  │
+│                  │                        │        │        ▼                  │
+│                  ▼                        │        │ Docker Postgres (5433)    │
+│           Neon Postgres ──► Power BI      │        └─────────────┬─────────────┘
+└───────────────────────────────────────────┘                      │ git push
+                                                                   ▼
+                                               GitHub Actions (ci.yml): lint + tests
+```
+
+</div>
+
+### 4.1 זרימת הנתונים
 
 <div dir="ltr">
 
@@ -109,7 +144,7 @@ companies.yaml
 [Ingestion]  connector לכל ATS ← httpx, retry, rate limit
      │
      ▼
-[Raw Layer]  raw.ingestion_runs, raw.source_fetches (JSONB)
+[Raw Layer]  raw.ingestion_runs, raw.source_fetches, raw.job_payloads (JSONB, new/changed only)
      │
      ▼
 [ETL]  parse → filter Israel → normalize → extract skills → validate → upsert + snapshot logic
@@ -126,15 +161,17 @@ companies.yaml
 
 </div>
 
-### 4.1 Ingestion
+### 4.2 Ingestion
 
 - `httpx` עם timeout מוגדר.
 - Retry עם exponential backoff (באמצעות `tenacity`) בשגיאות זמניות: timeout, 5xx, 429.
 - Rate limiting: השהיה קבועה בין בקשות. הבקשות לכל ATS נשלחות אחת אחרי השנייה, לא במקביל.
-- כל ריצה נרשמת ב-`raw.ingestion_runs`, וכל משיכה של חברה נרשמת ב-`raw.source_fetches`, עם הסטטוס, ה-HTTP status, ה-payload ופרטי השגיאה.
+- כל ריצה נרשמת ב-`raw.ingestion_runs`. כל משיכה של חברה נרשמת ב-`raw.source_fetches`, עם הסטטוס, ה-HTTP status, מספר המשרות, רשימת המזהים שנראו ופרטי השגיאה.
+- התוכן של כל משרה נשמר ב-`raw.job_payloads` רק אם הוא חדש או שונה מהגרסה האחרונה שנשמרה (D-12).
 - כישלון של חברה אחת לא עוצר את הריצה.
+- בסוף כל ריצה נרשם גודל מסד הנתונים (D-13).
 
-### 4.2 ETL
+### 4.3 ETL
 
 **Transform**
 
@@ -146,7 +183,7 @@ companies.yaml
    - **תאריכים**: ל-UTC ול-ISO 8601.
    - **טקסט**: הסרת HTML מהתיאור.
 4. חילוץ טכנולוגיות: מילון מוגדר (`config/technologies.yaml`) שבו לכל טכנולוגיה יש שם קנוני, קטגוריה וכינויים. החיפוש נעשה עם regex עם גבולות מילה, וצריך לטפל נכון במקרים כמו `C#`, `C++`, `.NET`, `Node.js`, `Go` / `Golang`, ובטקסט בעברית.
-5. ולידציה (סעיף 4.3).
+5. ולידציה (סעיף 4.4).
 6. חישוב `content_hash` על השדות המהותיים.
 
 **Load ולוגיקת ה-snapshot**
@@ -158,7 +195,7 @@ companies.yaml
 - משרה שנסגרה ומופיעה שוב: נפתחת מחדש (`is_active = true`, `closed_at = null`) ומשהו נרשם בלוג.
 - לכל ריצה נרשמים מספרי הרשומות שנוספו, עודכנו, נסגרו ונדחו.
 
-### 4.3 בדיקות איכות נתונים
+### 4.4 בדיקות איכות נתונים
 
 | בדיקה | פעולה בכישלון |
 |---|---|
@@ -167,6 +204,8 @@ companies.yaml
 | כותרת שלא סווגה לתפקיד | נשמר כ-`Other` ונספר בדוח |
 | חברה שהחזירה 0 משרות בעוד שבריצה הקודמת היו לה הרבה | אזהרה בלוג, ולא נסגרות משרות |
 | קפיצה חריגה במספר המשרות שנסגרו בריצה | אזהרה בלוג |
+| גודל מסד הנתונים מעל 80% מהמגבלה | אזהרה בדוח הריצה (D-13) |
+| כתיבה למסד הנתונים נכשלת (למשל בגלל מגבלת נפח) | הריצה מסומנת כנכשלה, ולא נסגרות משרות (D-04) |
 
 ---
 
@@ -174,8 +213,12 @@ companies.yaml
 
 ### 5.1 Raw (`raw` schema)
 
-- `ingestion_runs`: run_id, started_at, finished_at, status, stats (JSONB)
-- `source_fetches`: fetch_id, run_id, company_id, source, fetched_at, http_status, success, payload (JSONB), error
+- `ingestion_runs`: run_id, started_at, finished_at, status, environment, db_size_bytes, stats (JSONB)
+- `source_fetches`: fetch_id, run_id, company_id, source, fetched_at, http_status, success, jobs_count, seen_external_ids (מערך), error
+- `job_payloads`: payload_id, source, company_id, external_id, content_hash, payload (JSONB), first_fetched_at, fetch_id (FK)
+  - `UNIQUE (source, company_id, external_id, content_hash)`: אותה גרסה של משרה לא נשמרת פעמיים.
+
+**שחזור:** מ-`seen_external_ids` של כל משיכה אפשר לשחזר אילו משרות היו פתוחות בכל יום. מ-`job_payloads` אפשר לשחזר את התוכן של כל משרה בכל נקודת זמן. לכן אפשר להריץ את ה-ETL מחדש על כל ההיסטוריה.
 
 ### 5.2 Clean (`clean` schema)
 
@@ -228,7 +271,7 @@ companies.yaml
 
 **מסננים**: תפקיד, אזור, טכנולוגיה, טווח תאריכים, חברה.
 
-**חיבור**: ישירות לסכמת `analytics` ב-PostgreSQL.
+**חיבור**: ישירות לסכמת `analytics` במסד הנתונים של הייצור (Neon).
 
 **נגישות ב-GitHub**: צילומי מסך ב-README, ייצוא ל-PDF ב-`dashboard/`, וקובץ ה-`.pbix` עצמו.
 
@@ -236,12 +279,15 @@ companies.yaml
 
 ## 8. אוטומציה, ניטור ובדיקות
 
-- **תזמון**: קונטיינר `scheduler` עם APScheduler שמריץ ingestion ואז ETL פעם ביום. אפשר גם להריץ ידנית דרך CLI.
+- **תזמון**: workflow בשם `collect.yml` ב-GitHub Actions, עם `schedule` (cron) פעם ביום, ואפשרות הפעלה ידנית (`workflow_dispatch`). ה-workflow מריץ ingestion ואחריו ETL דרך ה-CLI של הפרויקט. אותה פקודת CLI רצה גם מקומית.
+- **סודות**: כתובת מסד הנתונים של הייצור שמורה כ-GitHub Secret, ולא בקוד או בקבצים.
+- **קונטיינר worker מקומי**: אופציונלי, לעתיד. למי שרוצה להריץ את כל המערכת אצלו בלי ענן. כבוי כברירת מחדל (Compose profile).
+- **ריצה שנכשלה**: GitHub שולח התראה במייל כש-workflow נכשל.
 - **Logging**: מודול `logging` מרכזי עם פלט מובנה, ותיעוד כל ריצה בטבלאות ה-Raw.
 - **בדיקות**:
   - Unit: נרמול, חילוץ טכנולוגיות, סיווג תפקידים, parsing של כל connector (על fixtures של JSON אמיתי שנשמרו מראש), ולוגיקת ה-snapshot.
   - Integration: ETL מול PostgreSQL אמיתי בקונטיינר, ו-API עם `TestClient`.
-- **CI (GitHub Actions)**: lint עם `ruff` ו-`pytest`, עם service של PostgreSQL. רץ על כל push ו-PR.
+- **CI (GitHub Actions)**: workflow בשם `ci.yml`. מריץ lint עם `ruff` ו-`pytest`, עם service זמני של PostgreSQL. רץ על כל push ו-PR. **לא** נוגע במסד הנתונים של הייצור.
 
 ---
 
@@ -250,7 +296,7 @@ companies.yaml
 | מזהה | דרישה |
 |---|---|
 | FR-01 | המערכת מושכת משרות מ-Greenhouse, ובהמשך מ-Comeet ומ-Lever, לרשימת חברות מוגדרת. |
-| FR-02 | המערכת שומרת כל תגובה גולמית ב-Raw לפני עיבוד. |
+| FR-02 | המערכת שומרת את הנתונים הגולמיים ב-Raw לפני עיבוד, באופן שמאפשר לשחזר את כל ההיסטוריה (D-12). |
 | FR-03 | המערכת מסננת ושומרת רק משרות בישראל. |
 | FR-04 | המערכת מנרמלת מיקומים, תפקידים וטכנולוגיות בעברית ובאנגלית. |
 | FR-05 | המערכת מזהה כפילויות ומונעת אותן באמצעות מפתח טבעי ו-Upsert. |
@@ -260,7 +306,7 @@ companies.yaml
 | FR-09 | המערכת מספקת שכבה אנליטית במבנה Star Schema שניתנת לשאילתות SQL. |
 | FR-10 | המערכת חושפת נתונים ותובנות דרך REST API. |
 | FR-11 | המערכת מציגה תובנות ב-Power BI. |
-| FR-12 | המערכת מריצה איסוף ו-ETL באופן מתוזמן ויומי. |
+| FR-12 | המערכת מריצה איסוף ו-ETL באופן מתוזמן ויומי בענן, בלי תלות במחשב האישי. |
 | FR-13 | המערכת מתעדת את התוצאות והתקלות של כל ריצה. |
 | FR-14 | המערכת כוללת בדיקות אוטומטיות ו-CI. |
 
@@ -270,7 +316,8 @@ companies.yaml
 - **Maintainability**: קוד מודולרי, עם הפרדה ברורה בין connectors, עיבוד, אחסון ו-API.
 - **Extensibility**: הוספת ATS חדש נעשית על ידי connector שמממש ממשק אחיד, בלי לשנות את ה-ETL.
 - **Data Integrity**: PK, FK, UNIQUE, טרנזקציות, ו-migrations מנוהלות.
-- **Security**: סודות רק ב-`.env`, שלא נכנס ל-git. מצורף `.env.example`.
+- **Security**: סודות רק ב-`.env`, שלא נכנס ל-git, וב-GitHub Secrets בסביבת הייצור. מצורף `.env.example`.
+- **Storage Efficiency**: עמידה במגבלת הנפח של מסד הנתונים בענן לאורך זמן (D-12, D-13).
 - **Responsible Collection**: rate limiting, User-Agent מזהה גנרי, ושימוש ב-endpoints ציבוריים בלבד.
 - **Testability**: לוגיקה עסקית טהורה, מופרדת מה-I/O.
 - **Documentation**: README, ארכיטקטורה, תכנון ה-DB, data dictionary, ותיעוד API.
@@ -285,14 +332,14 @@ companies.yaml
 | ניהול סביבה ותלויות | uv (`pyproject.toml` ו-`uv.lock`) |
 | HTTP | httpx, tenacity |
 | עיבוד | Pandas (לפי הצורך), Pydantic |
-| DB | PostgreSQL 16 |
+| DB | PostgreSQL 16: Docker בפיתוח, Neon בייצור |
 | ORM / Migrations | SQLAlchemy 2.x, Alembic |
 | API | FastAPI, Uvicorn |
-| תזמון | APScheduler |
+| תזמון | GitHub Actions (cron) |
 | ויזואליזציה | Power BI |
 | קונטיינרים | Docker, Docker Compose |
 | בדיקות ואיכות | Pytest, ruff |
-| CI | GitHub Actions |
+| CI ואיסוף יומי | GitHub Actions |
 | ניהול גרסאות | Git, GitHub |
 
 ---
@@ -311,8 +358,8 @@ israel-tech-jobs-analytics/
 │   ├── etl.py             # כולל לוגיקת snapshot
 │   ├── db/                # models.py, session.py, repositories.py
 │   ├── api/               # main.py, routers/, schemas.py
-│   ├── scheduler.py
-│   └── cli.py
+│   └── cli.py             # entry point: collect, etl (local and in GitHub Actions)
+├── .github/workflows/     # ci.yml (tests on push), collect.yml (daily collection)
 ├── config/                # companies.yaml, technologies.yaml, locations.yaml
 ├── migrations/            # Alembic
 ├── sql/analytics/         # views של שכבת Analytics
@@ -339,7 +386,7 @@ israel-tech-jobs-analytics/
 | שלב | תוכן | תוצר |
 |---|---|---|
 | 1. Setup ואימות מקורות | git init, מבנה פרויקט, Docker ו-PostgreSQL, אימות ה-endpoints ורשימה ראשונית של חברות ב-Greenhouse | ריפו רץ, ו-`companies.yaml` ראשוני |
-| 2. Raw ו-Ingestion מינימלי | מודלים ו-Alembic לשכבת ה-Raw, connector של Greenhouse, retry ולוגים, תזמון יומי | **האיסוף היומי מתחיל לרוץ** |
+| 2. Raw ו-Ingestion, מקומי ובענן | מודלים ו-Alembic לשכבת ה-Raw, connector של Greenhouse, retry ולוגים, CLI. אחר כך: חשבון Neon, GitHub Secret ו-`collect.yml` | **האיסוף הגולמי רץ בענן כל יום.** ההיסטוריה מתחילה להצטבר עוד לפני שה-ETL קיים, וה-ETL ירוץ עליה בדיעבד |
 | 3. Clean ו-ETL | parsing, סינון, נרמול, חילוץ טכנולוגיות, ולידציה, upsert ו-snapshot | `clean.jobs` מתעדכן אחרי כל ריצה |
 | 4. Connectors נוספים | Comeet, ואחריו Lever | כיסוי רחב יותר |
 | 5. Analytics | Star Schema, שאילתות KPI, משך פתיחה | סכמת `analytics` |
@@ -353,18 +400,19 @@ israel-tech-jobs-analytics/
 ## 14. Definition of Done
 
 - נתונים נאספים ממקור חיצוני אמיתי, לפחות Greenhouse, באופן יומי ומתוזמן.
+- האיסוף היומי רץ בענן באופן אוטומטי, בלי תלות במחשב האישי.
 - כל משיכה נשמרת ב-Raw.
 - ה-ETL מייצר נתונים מנוקים, בלי כפילויות, עם מחזור חיים תקין לכל משרה.
 - שכבת ה-Analytics תומכת בשאילתות מורכבות.
 - ה-API מחזיר את כל ה-endpoints שבסעיף 6.
 - ה-Dashboard מציג תובנות על נתונים שנאספו לאורך זמן.
-- המערכת עולה כולה עם `docker compose up`.
+- המערכת עולה כולה עם `docker compose up`, לפיתוח ולהדגמה.
 - קיימות בדיקות Unit ו-Integration, וה-CI ירוק.
 - README מלא עם הוראות התקנה, הרצה, צילומי מסך והמגבלות.
 
 ## 15. מחוץ ל-Scope של גרסה 1
 
-מערכת משתמשים והרשאות, Frontend עצמאי, Machine Learning, נתוני שכר וחיזוי שכר, scraping של אתרי דרושים, עשרות מקורות, פריסה מלאה בענן, והיסטוריית שינויים מלאה למודעות.
+מערכת משתמשים והרשאות, Frontend עצמאי, Machine Learning, נתוני שכר וחיזוי שכר, scraping של אתרי דרושים, עשרות מקורות, פריסה מלאה בענן (בענן רצים רק האיסוף היומי ומסד הנתונים, וה-API לא נפרס), והיסטוריית שינויים מלאה למודעות.
 
 ---
 
@@ -372,9 +420,10 @@ israel-tech-jobs-analytics/
 
 | מזהה | שאלה | הערה |
 |---|---|---|
-| Q-01 | **איפה ירוץ האיסוף היומי?** | אם הוא רץ על המחשב האישי, כל יום שבו המחשב כבוי הוא יום חסר בנתונים. אפשרויות: (א) מקומי, ומקבלים פערים; (ב) GitHub Actions מתוזמן שכותב ל-PostgreSQL מנוהל בחינם, כמו Neon או Supabase; (ג) VPS קטן. צריך להחליט לפני Phase 2. |
-| Q-02 | רשימת החברות הראשונית | נבנה ונאמת אותה ב-Phase 1. |
+| ~~Q-01~~ | ~~איפה ירוץ האיסוף היומי?~~ | ✅ **נסגרה ב-2026-11-09:** בענן, עם GitHub Actions ו-Neon. ראו D-10. |
+| ~~Q-02~~ | ~~רשימת החברות הראשונית~~ | ✅ **נסגרה ב-Phase 1:** 18 חברות ב-Greenhouse. הרחבה שוטפת. |
 | Q-03 | הטקסונומיה של התפקידים והוותק | טיוטה ב-Phase 3. |
 | Q-04 | Analytics כ-views או כ-materialized views | יוחלט לפי הביצועים ב-Phase 5. |
+| Q-05 | מה Neon עושה בפועל כשמגיעים למגבלת הנפח? | לפי התיעוד העדכני, כתיבות נכשלות וקריאות ממשיכות. דף מחירים ישן מתאר השעיה של המסד. נוודא כשנפתח את החשבון ב-Phase 2. |
 
 </div>
