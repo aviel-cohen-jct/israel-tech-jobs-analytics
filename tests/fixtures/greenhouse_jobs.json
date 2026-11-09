@@ -1,0 +1,101 @@
+{
+  "jobs": [
+    {
+      "absolute_url": "https://www.nanit.com/pages/careers?gh_jid=6217971004",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "internal_job_id": 5225981004,
+      "location": {
+        "name": "Ramat Gan (Hybrid)"
+      },
+      "metadata": null,
+      "id": 6217971004,
+      "updated_at": "2026-10-06T05:45:18-04:00",
+      "requisition_id": "322",
+      "title": "Backend Platform Team Leader ",
+      "company_name": "Nanit",
+      "first_published": "2026-10-06T05:44:26-04:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;p&gt;&lt;span style=&quot;font-size: 12pt;&quot;&gt;Nanit is moving families beyond overwhelm by transforming how parents understand their baby&#39;s early years. We combine advanced AI, real-world data from billions of sleep hours, and clinical expertise to deliver the clarity and confidence every parent deserves. Trusted by over one million families and backed by $125M in funding, we&#39;re ",
+      "departments": [
+        {
+          "id": 4011212004,
+          "name": "Research & Development",
+          "child_ids": [],
+          "parent_id": null
+        }
+      ],
+      "offices": [
+        {
+          "id": 4062597004,
+          "name": "Ramat Gan (Hybrid)",
+          "location": null,
+          "child_ids": [],
+          "parent_id": null
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": null,
+      "ai_opt_out_request_url": null
+    },
+    {
+      "absolute_url": "https://www.nanit.com/pages/careers?gh_jid=6191454004",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "internal_job_id": 5214665004,
+      "location": {
+        "name": "New York, NY (Hybrid)"
+      },
+      "metadata": null,
+      "id": 6191454004,
+      "updated_at": "2026-09-15T23:23:51-04:00",
+      "requisition_id": "318",
+      "title": "Privacy & Security Program Manager",
+      "company_name": "Nanit",
+      "first_published": "2026-09-14T10:09:00-04:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;p&gt;&lt;span style=&quot;font-size: 12pt;&quot;&gt;&lt;strong&gt;About Nanit:&lt;/strong&gt;&lt;/span&gt;&lt;/p&gt;\n&lt;p&gt;&lt;span style=&quot;font-size: 12pt;&quot;&gt;Welcome to Nanit, the high-growth baby tech company that is changing the way parents experience parenthood through the world&#39;s most advanced baby monitor and parenting products. In 2016, the Nanit baby monitor revolutio",
+      "departments": [
+        {
+          "id": 4104428004,
+          "name": "Legal",
+          "child_ids": [],
+          "parent_id": null
+        }
+      ],
+      "offices": [
+        {
+          "id": 4036411004,
+          "name": "New York, NY (Hybrid)",
+          "location": null,
+          "child_ids": [],
+          "parent_id": null
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": null,
+      "ai_opt_out_request_url": null
+    }
+  ],
+  "meta": {
+    "total": 2
+  }
+}

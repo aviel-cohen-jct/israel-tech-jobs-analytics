@@ -12,10 +12,10 @@
 
 | | |
 |---|---|
-| **שלב נוכחי** | שלב 1: Setup ואימות מקורות ✅ הושלם |
-| **מה עובד** | שלד הפרויקט, PostgreSQL ב-Docker, חיבור מהקוד ל-DB, 2 בדיקות עוברות, הקוד ב-GitHub (מאגר פרטי) |
-| **הצעד הבא** | שלב 2: שכבת Raw ואיסוף מ-Greenhouse, קודם מקומית |
-| **אחריו** | האיסוף היומי בענן: חשבון Neon ו-GitHub Actions |
+| **שלב נוכחי** | שלב 2, חצי א': איסוף מקומי ✅ הושלם. ⏸️ נקודת עצירה לסקירה |
+| **מה עובד** | איסוף אמיתי מ-18 חברות ב-Greenhouse, כ-1,000 משרות, לשכבה הגולמית במסד הנתונים המקומי. משרות שלא השתנו לא נשמרות פעמיים. 23 בדיקות עוברות |
+| **הצעד הבא** | שלב 2, חצי ב': האיסוף היומי בענן (חשבון Neon ו-GitHub Actions) |
+| **אחריו** | שלב 3: עיבוד, ניקוי ושכבה נקייה |
 
 ---
 
@@ -35,11 +35,17 @@ cp .env.example .env
 # 3. Start PostgreSQL (port 5433)
 docker compose up -d --wait
 
-# 4. Run all tests
+# 4. Create / update the database tables (Alembic migrations)
+uv run alembic upgrade head
+
+# 5. Run all tests (integration tests use a separate "<db>_test" database)
 uv run pytest
 
-# 5. Lint (code quality check)
+# 6. Lint (code quality check)
 uv run ruff check .
+
+# 7. Collect jobs from all companies into the local DB
+uv run jobmarket collect
 ```
 
 </div>
@@ -53,6 +59,10 @@ uv run ruff check .
 | `docker compose down -v` | עוצרת את ה-DB **ומוחקת את כל הנתונים** |
 | `uv run pytest tests/unit` | מריצה רק בדיקות יחידה, בלי צורך ב-DB |
 | `uv add <ספרייה>` | מוסיפה ספרייה לפרויקט |
+| `uv run jobmarket collect --only wizinc` | אוספת רק מחברה אחת, לפי המזהה שלה |
+| `uv run alembic current` | מציגה באיזו גרסת מבנה נמצא מסד הנתונים |
+| `uv run alembic revision --autogenerate -m "..."` | יוצרת קובץ הגירה חדש אחרי שינוי במודלים |
+| `docker exec -it jobmarket-db psql -U jobmarket` | פותחת שורת פקודה של SQL בתוך מסד הנתונים |
 
 > **הערה:** ה-DB רץ על פורט **5433** ולא על פורט ברירת המחדל 5432, כי במחשב הפיתוח 5432 תפוס על ידי פרויקט אחר.
 
@@ -66,14 +76,26 @@ uv run ruff check .
 israel-tech-jobs-analytics/ # (local folder is named data-intelligence-project)
 ├── src/jobmarket/          # The Python package (all application code lives here)
 │   ├── config.py           #   Reads settings from .env
-│   └── db.py               #   Creates the database connection
+│   ├── companies.py        #   Loads + validates config/companies.yaml
+│   ├── connectors/         #   One connector per ATS
+│   │   ├── base.py         #     Common interface all connectors implement
+│   │   └── greenhouse.py   #     Greenhouse API: fetch, retry, errors
+│   ├── ingestion.py        #   The collector: fetch every company -> raw layer
+│   ├── cli.py              #   Command line: `jobmarket collect`
+│   └── db/
+│       ├── engine.py       #     Database connection
+│       └── models.py       #     Table definitions (raw layer)
+├── migrations/             # Alembic: versioned changes to the DB structure
+│   └── versions/           #   One file per change, applied in order
 ├── tests/
 │   ├── unit/               # Fast tests, no DB or network
-│   └── integration/        # Tests against a real PostgreSQL
+│   ├── integration/        # Tests against a real PostgreSQL (separate test DB)
+│   └── fixtures/           # Saved real API responses used by tests
 ├── config/
 │   └── companies.yaml      # Companies to collect from (verified)
 ├── docs/
 │   └── SRS.md              # Requirements spec
+├── alembic.ini             # Alembic settings (no DB password here)
 ├── docker-compose.yml      # Runs PostgreSQL in a container
 ├── pyproject.toml          # Project definition + libraries
 ├── uv.lock                 # Exact locked library versions (managed by uv)
@@ -92,6 +114,19 @@ israel-tech-jobs-analytics/ # (local folder is named data-intelligence-project)
 - **`.env` ו-`.env.example`**: `.env` מכיל את הסיסמאות האמיתיות ולא נכנס ל-Git. `.env.example` הוא תבנית עם אותם שמות הגדרות וערכים מדומים. גם Docker Compose וגם הקוד קוראים מ-`.env`, ולכן הם תמיד מסונכרנים.
 - **בדיקת יחידה (unit)**: בודקת חלק קטן של קוד בבידוד, מהר, בלי DB ובלי רשת.
 - **בדיקת אינטגרציה (integration)**: בודקת שכמה חלקים עובדים יחד, למשל הקוד שלנו מול DB אמיתי.
+- **הגירה (migration)**: קובץ שמתאר שינוי אחד במבנה מסד הנתונים, למשל "צור טבלה". הקבצים ממוספרים ומוחלים לפי הסדר, וככה אותו מבנה נוצר בדיוק אותו דבר אצלי, בבדיקות ובענן. הכלי שמנהל אותם הוא `alembic`.
+- **מחבר (connector)**: קוד שיודע לדבר עם מערכת גיוס אחת. לכל המחברים יש אותו ממשק, ולכן הוספת מערכת חדשה לא דורשת שינוי בשאר הקוד.
+- **hash**: "טביעת אצבע" של תוכן. כל שינוי, אפילו של תו אחד, יוצר טביעה אחרת. בעזרתו יודעים אם משרה השתנתה, בלי להשוות את כל הטקסט.
+
+### השכבה הגולמית (`raw`)
+
+| טבלה | שורה אחת = | מה יש בה |
+|---|---|---|
+| `raw.ingestion_runs` | ריצת איסוף אחת | מתי, סטטוס (הצליחה, חלקית, נכשלה), סביבה, גודל מסד הנתונים, סיכום |
+| `raw.source_fetches` | משיכה מחברה אחת בריצה אחת | הצליחה או לא, קוד תשובה, כמה משרות, **רשימת המזהים של כל המשרות שנראו**, שגיאה |
+| `raw.job_payloads` | גרסה אחת של משרה | התוכן המלא כ-JSON. נשמרת **רק כשמשרה חדשה או השתנתה** |
+
+השכבה מזהה חברה לפי טקסט (`greenhouse` ו-`wizinc`), ולא לפי קישור לטבלה אחרת. ככה היא נשארת פשוטה ועצמאית.
 
 ---
 
@@ -156,6 +191,35 @@ israel-tech-jobs-analytics/ # (local folder is named data-intelligence-project)
 - **סביבת פיתוח מול סביבת ייצור:** בפיתוח כותבים ובודקים, ומותר לשבור. בייצור רצה המערכת "האמיתית", ולא נוגעים בה ידנית.
 - **GitHub Actions:** שירות של GitHub שמריץ קוד על שרתים שלו. אצלנו הוא יריץ את הבדיקות בכל העלאה, ואת האיסוף פעם ביום.
 - **GitHub Secret:** מקום מוצפן ב-GitHub לשמירת סיסמאות, כמו קובץ `.env`, אבל בענן.
+
+### 2026-11-09: שלב 2, חצי א': איסוף מקומי
+
+**מה נבנה:**
+1. **ספריות חדשות:** `alembic` (הגירות), `tenacity` (ניסיון חוזר), `respx` (מדמה תשובות HTTP בבדיקות).
+2. **שלוש טבלאות גולמיות** (ראו "השכבה הגולמית" למעלה), שנוצרות על ידי הגירה ראשונה.
+3. **קריאת רשימת החברות** עם בדיקות תקינות: חסר מזהה, מערכת לא מוכרת, חברה כפולה.
+4. **מחבר ל-Greenhouse:**
+   - ניסיון חוזר עד 3 פעמים, עם המתנה הולכת וגדלה, כשהשרת לא זמין (שגיאות 5xx, 429, timeout).
+   - שגיאות קבועות כמו 404 לא מנוסות שוב.
+5. **מנגנון האיסוף:**
+   - עובר על כל החברות, עם השהיה של שנייה ביניהן.
+   - כל חברה נשמרת בטרנזקציה נפרדת, וחברה שנכשלה לא עוצרת את הריצה.
+   - בסוף הריצה נרשמים הסטטוס וגודל מסד הנתונים.
+6. **פקודה:** `uv run jobmarket collect`.
+7. **בדיקות:** 23 בדיקות, כולן עוברות. בדיקות האינטגרציה רצות על מסד נתונים נפרד (`jobmarket_test`), כדי לא לגעת בנתוני הפיתוח.
+
+**החלטה:** השכבה הגולמית מזהה חברה לפי טקסט, בלי קישור לטבלת חברות. למה: היא "רשת הביטחון", ולכן צריכה להיות פשוטה ועצמאית.
+
+**תוצאות ההרצה האמיתית הראשונה:**
+
+| ריצה | חברות | משרות שנראו | גרסאות חדשות שנשמרו |
+|---|---|---|---|
+| 1 | 18/18 הצליחו | 1,017 | 1,017 |
+| 2 (חצי שעה אחרי) | 18/18 הצליחו | 1,017 | **0** |
+
+- **החיסכון עובד:** בריצה השנייה שום דבר לא נשמר פעמיים.
+- **נפח:** 1,017 משרות תופסות כ-5MB. מסד נתונים ריק תופס בערך 8MB בפני עצמו.
+- **הערכה:** אם כ-3% מהמשרות משתנות או נוספות ביום, זה בערך 100MB בשנה, הרבה מתחת למגבלה של 1GB.
 
 ---
 

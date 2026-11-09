@@ -214,9 +214,11 @@ companies.yaml
 ### 5.1 Raw (`raw` schema)
 
 - `ingestion_runs`: run_id, started_at, finished_at, status, environment, db_size_bytes, stats (JSONB)
-- `source_fetches`: fetch_id, run_id, company_id, source, fetched_at, http_status, success, jobs_count, seen_external_ids (מערך), error
-- `job_payloads`: payload_id, source, company_id, external_id, content_hash, payload (JSONB), first_fetched_at, fetch_id (FK)
-  - `UNIQUE (source, company_id, external_id, content_hash)`: אותה גרסה של משרה לא נשמרת פעמיים.
+- `source_fetches`: fetch_id, run_id, source, company_key, fetched_at, http_status, success, jobs_count, seen_external_ids (מערך), error
+- `job_payloads`: payload_id, source, company_key, external_id, content_hash, payload (JSONB), first_fetched_at, fetch_id (FK)
+  - `UNIQUE (source, company_key, external_id, content_hash)`: אותה גרסה של משרה לא נשמרת פעמיים.
+
+**זיהוי חברה:** השכבה הגולמית מזהה חברה לפי `(source, company_key)`, למשל `greenhouse` ו-`wizinc`, בלי מפתח זר לטבלת חברות. השכבה הגולמית עצמאית ולא תלויה בשכבות אחרות. הקישור לטבלת החברות נעשה ב-ETL (החלטה מ-2026-11-09).
 
 **שחזור:** מ-`seen_external_ids` של כל משיכה אפשר לשחזר אילו משרות היו פתוחות בכל יום. מ-`job_payloads` אפשר לשחזר את התוכן של כל משרה בכל נקודת זמן. לכן אפשר להריץ את ה-ETL מחדש על כל ההיסטוריה.
 
