@@ -6,8 +6,12 @@
 name: Daily collection
 
 on:
+  # GitHub does not guarantee scheduled runs: under load they are delayed or dropped,
+  # most often at the top of the hour. So: two runs a day, at off-peak minutes.
+  # The second run is a backup; unchanged jobs are not stored again (D-12), so it costs ~nothing.
   schedule:
-    - cron: "0 5 * * *" # every day 05:00 UTC (07:00 Israel winter time). GitHub may start it late.
+    - cron: "17 4 * * *" # 04:17 UTC (06:17 Israel winter time)
+    - cron: "17 16 * * *" # 16:17 UTC (18:17 Israel winter time)
   workflow_dispatch: # "Run workflow" button
 
 # Never run two collections at the same time.
