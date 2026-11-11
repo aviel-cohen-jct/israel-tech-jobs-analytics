@@ -1,0 +1,126 @@
+# Classifying jobs by their TITLE (SRS D-15, Q-03). Used by the ETL (jobmarket transform).
+#
+# How matching works:
+# - Case-insensitive, whole words/phrases only ("sales" does not match "Salesforce").
+#   "-", "/", ",", "(", ")" count as spaces, so "Front-End" matches "front end".
+# - Each list is checked TOP TO BOTTOM, and the FIRST rule with a matching keyword wins.
+#   So specific rules come first and generic ones last. Examples:
+#     "Product Manager - AI Security" -> Product      (Product is checked before Security)
+#     "Sales Engineer"                -> Sales        (Sales is checked before the generic "engineer")
+#     "Senior Backend Engineer, Voice AI" -> Backend  (Backend is checked before AI)
+# - Nothing matches -> the "default" value.
+#
+# The question behind every rule: "what does this person do all day?"
+# Words like engineer / manager / specialist appear in every field, so they decide nothing alone.
+#
+# Changing this file is enough: the next `jobmarket transform` notices the change and
+# rebuilds the clean layer, so history is reclassified too (SRS D-14).
+
+role_categories:
+  default: { name: Other, is_tech: false }
+  rules:
+    # ---- Non-tech roles whose titles often contain tech words: checked first ----
+    - name: Legal
+      is_tech: false
+      keywords: [counsel, legal, lawyer, attorney, paralegal]
+    - name: Design
+      is_tech: false
+      keywords: [designer, product design, ux, ui ux, writer]
+    - name: Product
+      is_tech: false
+      keywords: [product manager, product management, product owner, product lead, product associate,
+                 director of product, head of product, vp product, vp of product,
+                 program manager, project manager]
+    - name: Finance
+      is_tech: false
+      keywords: [finance, financial, fp&a, controller, bookkeeper, accountant, accounting, accounts payable,
+                 payroll, tax, audit, treasury, billing, collection, commission, pricing, reconciliation,
+                 risk management]
+    - name: HR & Recruiting
+      is_tech: false
+      keywords: [recruiter, recruiting, recruitment, talent acquisition, hr, human resources, people partner,
+                 organizational development, employee experience, hrbp]
+    - name: Marketing
+      is_tech: false
+      keywords: [marketing, brand, communications, pr manager, seo, content manager, ad operation, ad operations]
+    - name: Sales & Customer Success
+      is_tech: false
+      keywords: [sales, account executive, account manager, business development, bdr, sdr,
+                 customer success, technical success, solution engineer, solutions engineer, pre sales, presales,
+                 renewal, renewals, partnership, partnerships, partner manager, partner delivery,
+                 revenue operations, revenue enablement, support engineer, support enablement, customer support]
+
+    # ---- Tech roles: specific first ----
+    - name: Full Stack
+      is_tech: true
+      keywords: [full stack, fullstack]
+    - name: Frontend
+      is_tech: true
+      keywords: [frontend, front end, web developer, ui engineer, ui developer]
+    - name: Mobile
+      is_tech: true
+      keywords: [mobile, ios, android]
+    - name: Backend
+      is_tech: true
+      keywords: [backend, back end, server side]
+    - name: Data Engineering
+      is_tech: true
+      keywords: [data engineer, data engineering, big data engineer, bi engineer, bi developer, data platform,
+                 etl, analytics engineer, data infrastructure, data team, director of data, head of data]
+    - name: Security
+      is_tech: true
+      keywords: [security, cyber, threat, malware, pentest, penetration, incident response, incident responder,
+                 grc, offensive, soc, mdr, devsecops, vulnerability]
+    - name: Data Analysis
+      is_tech: true
+      keywords: [data analyst, analyst, analytics, bi]
+    - name: Data Science & AI
+      is_tech: true
+      keywords: [data scientist, data science, machine learning, ml, ai, genai, llm, nlp, computer vision,
+                 algorithm, algorithms, decision scientist, applied scientist, prompt engineer, agentic]
+    - name: IT
+      is_tech: true
+      keywords: [it, service desk, helpdesk, help desk, system administrator, sysadmin, salesforce,
+                 business applications, applications & integrations, information systems, erp, netsuite]
+    - name: DevOps & Infrastructure
+      is_tech: true
+      keywords: [devops, sre, site reliability, platform engineer, finops, network, observability,
+                 cloud engineer, infrastructure engineer, production engineer]
+    - name: QA & Automation
+      is_tech: true
+      keywords: [qa, quality, automation engineer, test, tester, sdet, verification]
+
+    # ---- Non-tech operations: after tech, so "IT Infrastructure Operations" stays IT ----
+    - name: Operations & Admin
+      is_tech: false
+      keywords: [operations, office admin, office manager, admin, administrative, travel, procurement, sourcing, facilities, strategy]
+
+    # ---- Generic engineering: LAST, catches what no specific rule caught ----
+    - name: Software Engineering
+      is_tech: true
+      keywords: [software, sw, engineer, engineering, developer, programmer, architect, r&d, research engineer]
+
+seniority:
+  default: Not specified
+  rules:
+    # "Manager" alone is NOT a level: in "Product Manager" or "Tax Manager" it is the job's name.
+    - name: Director+
+      keywords: [director, head of, vp, vice president, chief]
+    - name: Manager
+      keywords: [engineering manager, team manager, group manager, senior manager, r&d manager]
+    - name: Team Lead
+      keywords: [team lead, team leader, tech lead, group lead, lead, leader]
+    - name: Staff / Principal
+      keywords: [staff, principal, architect]
+    - name: Senior
+      keywords: [senior, sr, expert, experienced]
+    - name: Junior
+      keywords: [junior, jr, intern, internship, student, graduate, entry level]
+
+employment_types:
+  default: Full-time
+  rules:
+    - name: Part-time
+      keywords: [part time]
+    - name: Temporary
+      keywords: [maternity, temporary, temp, contract, contractor, fixed term]

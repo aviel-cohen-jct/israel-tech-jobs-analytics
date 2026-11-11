@@ -11,6 +11,8 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel
 
+from jobmarket.processing.text import normalize_for_matching, phrase_pattern
+
 DEFAULT_LOCATIONS_FILE = Path("config/locations.yaml")
 
 _ISRAEL = re.compile(r"(?<!\w)(israel|ישראל)(?!\w)")
@@ -31,29 +33,19 @@ def load_cities(path: Path = DEFAULT_LOCATIONS_FILE) -> list[City]:
     return LocationsFile.model_validate(data).cities
 
 
-def _normalize(text: str) -> str:
-    """Lowercase, treat "-" "/" "," "(" ")" as spaces, unify apostrophes, collapse spaces."""
-    text = text.casefold().replace("’", "'")
-    text = re.sub(r"[-/,()|;]", " ", text)
-    return " ".join(text.split())
-
-
 class LocationMatcher:
     def __init__(self, cities: list[City]):
         # (pattern, city) for every name of every city. Longer names first, so that
         # "tel aviv district" is tried before "tel aviv" (both give the same city anyway).
         names = [(name, c) for c in cities for name in [c.city, *c.aliases]]
         names.sort(key=lambda item: len(item[0]), reverse=True)
-        self._patterns = [
-            (re.compile(rf"(?<!\w){re.escape(_normalize(name))}(?!\w)"), city)
-            for name, city in names
-        ]
+        self._patterns = [(phrase_pattern(name), city) for name, city in names]
 
     def match(self, location: str | None) -> City | None:
         """The city written first in the text, or None."""
         if not location:
             return None
-        text = _normalize(location)
+        text = normalize_for_matching(location)
         best: tuple[int, City] | None = None
         for pattern, city in self._patterns:
             m = pattern.search(text)
@@ -65,4 +57,6 @@ class LocationMatcher:
         """A known Israeli city, or the word Israel itself."""
         if not location:
             return False
-        return self.match(location) is not None or bool(_ISRAEL.search(_normalize(location)))
+        if self.match(location) is not None:
+            return True
+        return bool(_ISRAEL.search(normalize_for_matching(location)))

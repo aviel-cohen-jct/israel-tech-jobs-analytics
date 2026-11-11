@@ -180,6 +180,13 @@ class Job(Base):
     url: Mapped[str | None] = mapped_column(Text)
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
+    # Classification by title (config/roles.yaml). Null only in rows written before
+    # these columns existed, until the next transform rebuilds them.
+    role_category: Mapped[str | None] = mapped_column(String(50))
+    is_tech: Mapped[bool | None] = mapped_column(Boolean)
+    seniority: Mapped[str | None] = mapped_column(String(30))
+    employment_type: Mapped[str | None] = mapped_column(String(20))
+
     first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -200,6 +207,9 @@ class EtlState(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)  # always 1
     last_run_id: Mapped[int] = mapped_column(BigInteger)
+    # Hash of the rules (locations.yaml, roles.yaml, ETL_VERSION) the clean layer was built with.
+    # When the rules change, the next transform rebuilds everything automatically.
+    rules_fingerprint: Mapped[str | None] = mapped_column(String(64))
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )

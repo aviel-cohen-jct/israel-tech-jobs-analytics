@@ -14,10 +14,17 @@ Per run, per company (only fetches that succeeded, D-04):
 - Active job missing from the list         -> close it (is_active = false, closed_at).
 A failed fetch is skipped entirely, so a failure never closes jobs.
 
+Rules fingerprint: a hash of the rules (cities, roles, ETL_VERSION) is stored in etl_state.
+If it differs from the current rules, the transform does a full rebuild by itself, so a rule
+change in a YAML file is applied to all history, also in production. When the Python logic
+changes in a way that changes results, bump ETL_VERSION.
+
 Known limitation: if a job's content changes A -> B -> back to A, the raw layer does not store
 A again (it already has that version, D-12), so the clean row keeps B until the next change.
 """
 
+import hashlib
+import json
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass, fields
@@ -38,8 +45,12 @@ from jobmarket.db.models import (
 )
 from jobmarket.processing.locations import City, LocationMatcher
 from jobmarket.processing.parsers import PARSERS, JobRecord
+from jobmarket.processing.roles import RoleClassifier, RolesConfig
 
 log = logging.getLogger(__name__)
+
+# Bump when a code change (not a YAML change) changes the clean data, to force a rebuild.
+ETL_VERSION = 2
 
 
 @dataclass
@@ -52,6 +63,7 @@ class TransformCounts:
     removed: int = 0  # job's new version is no longer in Israel
     rejected: int = 0  # payload could not be parsed (e.g. no title)
     unknown_city: int = 0  # Israeli, but the city is not in locations.yaml
+    unclassified_role: int = 0  # no rule in roles.yaml matched the title
 
     def add(self, other: "TransformCounts") -> None:
         for f in fields(self):
@@ -64,12 +76,22 @@ class Transformer:
         session_factory: sessionmaker[Session],
         *,
         cities: list[City],
+        roles: RolesConfig,
         company_names: dict[tuple[str, str], str] | None = None,
         parsers: dict[str, Callable[[dict], JobRecord | None]] | None = None,
     ):
         self._session_factory = session_factory
         self._cities = cities
         self._matcher = LocationMatcher(cities)
+        self._classifier = RoleClassifier(roles)
+        rules = {
+            "etl_version": ETL_VERSION,
+            "cities": [c.model_dump() for c in cities],
+            "roles": roles.model_dump(),
+        }
+        self.rules_fingerprint = hashlib.sha256(
+            json.dumps(rules, sort_keys=True, ensure_ascii=False).encode()
+        ).hexdigest()
         self._company_names = company_names or {}  # (source, company_key) -> display name
         self._parsers = parsers or PARSERS
 
@@ -93,8 +115,15 @@ class Transformer:
             return total
 
         with self._session_factory.begin() as s:
-            self._sync_locations(s)
-            pending = [r.run_id for r in self._pending_runs(s, after=self._last_run_id(s))]
+            state = s.get(EtlState, 1)
+            rules_changed = state is not None and state.rules_fingerprint != self.rules_fingerprint
+            if not rules_changed:
+                self._sync_locations(s)
+                last = state.last_run_id if state else 0
+                pending = [r.run_id for r in self._pending_runs(s, after=last)]
+        if rules_changed:
+            log.info("rules changed since the last transform (YAML or ETL_VERSION): rebuilding")
+            return self.run(rebuild=True)
         if not pending:
             log.info("nothing to transform: all collection runs are already processed")
         # One transaction per run: if something fails, the processed runs stay done
@@ -119,10 +148,6 @@ class Transformer:
                 )
             )
         return {loc.city: loc.location_id for loc in s.scalars(select(Location))}
-
-    def _last_run_id(self, s: Session) -> int:
-        state = s.get(EtlState, 1)
-        return state.last_run_id if state else 0
 
     def _pending_runs(self, s: Session, *, after: int) -> list[IngestionRun]:
         # Only finished runs. A run that never finished (the collector crashed) is skipped:
@@ -149,9 +174,10 @@ class Transformer:
 
         state = s.get(EtlState, 1)
         if state is None:
-            s.add(EtlState(id=1, last_run_id=run.run_id))
-        else:
-            state.last_run_id = run.run_id
+            state = EtlState(id=1)
+            s.add(state)
+        state.last_run_id = run.run_id
+        state.rules_fingerprint = self.rules_fingerprint
         s.flush()
         log.info("run %d (%s): %s", run.run_id, run.started_at, counts)
         return counts
@@ -229,6 +255,13 @@ class Transformer:
             job.description_text = record.description_text
             job.url = record.url
             job.published_at = record.published_at
+            role = self._classifier.classify(record.title)
+            if not role.classified:
+                counts.unclassified_role += 1
+            job.role_category = role.role_category
+            job.is_tech = role.is_tech
+            job.seniority = role.seniority
+            job.employment_type = role.employment_type
             job.content_hash = payload.content_hash
             job.content_updated_at = t
 

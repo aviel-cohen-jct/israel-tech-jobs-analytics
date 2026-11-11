@@ -12,6 +12,7 @@ from jobmarket.connectors.base import FetchError
 from jobmarket.db.models import CleanCompany, EtlState, IngestionRun, Job, Location
 from jobmarket.ingestion import Collector
 from jobmarket.processing.locations import City
+from jobmarket.processing.roles import load_roles
 from jobmarket.transform import Transformer
 
 pytestmark = pytest.mark.integration
@@ -46,7 +47,10 @@ def collector(session_factory, fake):
 @pytest.fixture
 def transformer(session_factory):
     return Transformer(
-        session_factory, cities=CITIES, company_names={("greenhouse", "acme"): "Acme Ltd"}
+        session_factory,
+        cities=CITIES,
+        roles=load_roles(),  # the real config/roles.yaml
+        company_names={("greenhouse", "acme"): "Acme Ltd"},
     )
 
 
@@ -81,6 +85,9 @@ def test_new_israeli_jobs_are_inserted_and_others_ignored(
     assert j.first_seen_at == j.last_seen_at == j.content_updated_at == t  # time of the RUN
     assert j.is_active and j.closed_at is None
     assert j.seen_in_first_run  # existed in the company's first fetch (D-05)
+    assert (j.role_category, j.is_tech, j.seniority, j.employment_type) == (
+        "Backend", True, "Not specified", "Full-time"
+    )
     with session_factory() as s:
         assert s.scalar(select(CleanCompany.name)) == "Acme Ltd"
         city = s.scalar(select(Location.city).where(Location.location_id == jobs["2"].location_id))
@@ -113,6 +120,7 @@ def test_changed_job_is_updated(collector, fake, transformer, session_factory):
     t1, t2 = run_times(session_factory)
     j = jobs_by_id(session_factory)["1"]
     assert j.title == "Senior Backend Engineer"
+    assert j.seniority == "Senior"  # reclassified with the new title
     assert j.first_seen_at == t1
     assert j.content_updated_at == t2
 
@@ -230,3 +238,28 @@ def test_rebuild_gives_the_same_result_as_daily_processing(
 
     assert len(daily) == 5  # acme 1, 2, 4 and beta 20, 21 (job 3 is in London)
     assert rebuilt == daily
+
+
+def test_rule_change_triggers_automatic_rebuild(collector, fake, session_factory):
+    """Changing roles.yaml / locations.yaml reclassifies all history on the next transform."""
+    fake.jobs["acme"] = [job(1, title="Prompt Wrangler")]
+    collector.run([company("acme")])
+    collector.run([company("acme")])
+    roles = load_roles()
+    before = Transformer(session_factory, cities=CITIES, roles=roles)
+    before.run()
+    assert jobs_by_id(session_factory)["1"].role_category == "Other"
+
+    # Someone adds "wrangler" to the AI rule in roles.yaml.
+    ai_rule = next(r for r in roles.role_categories.rules if r.name == "Data Science & AI")
+    ai_rule.keywords.append("wrangler")
+    after = Transformer(session_factory, cities=CITIES, roles=roles)
+    assert after.rules_fingerprint != before.rules_fingerprint
+
+    counts = after.run()  # no new collection run, but the rules changed
+
+    assert counts.runs == 2  # all runs were replayed
+    assert jobs_by_id(session_factory)["1"].role_category == "Data Science & AI"
+    with session_factory() as s:
+        assert s.get_one(EtlState, 1).rules_fingerprint == after.rules_fingerprint
+    assert after.run().runs == 0  # and the next transform is back to normal

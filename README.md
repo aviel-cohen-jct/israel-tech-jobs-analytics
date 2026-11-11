@@ -12,10 +12,10 @@
 
 | | |
 |---|---|
-| **שלב נוכחי** | שלב 3: עיבוד ושכבה נקייה. **3א הושלם ואומת בענן** ✅ |
-| **מה עובד** | **איסוף יומי אוטומטי בענן:** GitHub Actions אוסף פעמיים ביום, ב-04:17 וב-16:17 UTC, מ-18 חברות, כ-1,000 משרות, ושומר ב-Neon. בדיקות אוטומטיות רצות בכל העלאה. 63 בדיקות עוברות. **חדש:** `jobmarket transform` בונה את השכבה הנקייה, `clean`, ורץ בענן מיד אחרי האיסוף |
+| **שלב נוכחי** | שלב 3: עיבוד ושכבה נקייה. 3א ✅. **3ב הושלם במחשב המקומי** |
+| **מה עובד** | **איסוף יומי אוטומטי בענן:** GitHub Actions אוסף פעמיים ביום, ב-04:17 וב-16:17 UTC, מ-18 חברות, כ-1,000 משרות, ושומר ב-Neon. בדיקות אוטומטיות רצות בכל העלאה. 103 בדיקות עוברות. **חדש:** `jobmarket transform` בונה את השכבה הנקייה, `clean`, ורץ בענן מיד אחרי האיסוף |
 | **לבדוק** | שהריצות המתוזמנות רצות, פעמיים ביום: 04:17 ו-16:17 UTC. ב-GitHub: לשונית **Actions** ← **Daily collection**. אמור להופיע "scheduled" |
-| **הצעד הבא** | שלב 3ב: סיווג סוג תפקיד, ותק ו-`is_tech`, לפי הכותרות |
+| **הצעד הבא** | לוודא בענן: הרצה ידנית, ובדיקה ב-Neon שהעמודות `role_category` ו-`seniority` התמלאו. אחר כך שלב 3ג: טכנולוגיות |
 
 ---
 
@@ -63,7 +63,7 @@ uv run jobmarket transform
 | `uv run pytest tests/unit` | מריצה רק בדיקות יחידה, בלי צורך ב-DB |
 | `uv add <ספרייה>` | מוסיפה ספרייה לפרויקט |
 | `uv run jobmarket collect --only wizinc` | אוספת רק מחברה אחת, לפי המזהה שלה |
-| `uv run jobmarket transform --rebuild` | מוחקת את `clean` ובונה אותה מחדש מכל ההיסטוריה. מריצים אחרי שינוי ב-`locations.yaml` או בכללי העיבוד |
+| `uv run jobmarket transform --rebuild` | מוחקת את `clean` ובונה אותה מחדש מכל ההיסטוריה. אחרי שינוי בקבצי ה-YAML זה קורה **לבד** (D-16) |
 | `uv run alembic current` | מציגה באיזו גרסת מבנה נמצא מסד הנתונים |
 | `uv run alembic revision --autogenerate -m "..."` | יוצרת קובץ הגירה חדש אחרי שינוי במודלים |
 | `docker exec -it jobmarket-db psql -U jobmarket` | פותחת שורת פקודה של SQL בתוך מסד הנתונים |
@@ -89,7 +89,8 @@ israel-tech-jobs-analytics/ # (local folder is named data-intelligence-project)
 │   ├── processing/         #   Cleaning helpers used by the ETL
 │   │   ├── parsers.py      #     Raw payload -> JobRecord (one function per source)
 │   │   ├── locations.py    #     Recognizing Israeli cities in location text
-│   │   └── text.py         #     Whitespace and HTML -> plain text
+│   │   ├── roles.py        #     Title -> role category, seniority, employment type
+│   │   └── text.py         #     Whitespace, HTML -> plain text, keyword matching
 │   ├── cli.py              #   Command line: `jobmarket collect`, `jobmarket transform`
 │   └── db/
 │       ├── engine.py       #     Database connection
@@ -102,7 +103,8 @@ israel-tech-jobs-analytics/ # (local folder is named data-intelligence-project)
 │   └── fixtures/           # Saved real API responses used by tests
 ├── config/
 │   ├── companies.yaml      # Companies to collect from (verified)
-│   └── locations.yaml      # Israeli cities, regions and their spellings
+│   ├── locations.yaml      # Israeli cities, regions and their spellings
+│   └── roles.yaml          # Rules for classifying jobs by title
 ├── docs/
 │   └── SRS.md              # Requirements spec
 ├── alembic.ini             # Alembic settings (no DB password here)
@@ -144,7 +146,7 @@ israel-tech-jobs-analytics/ # (local folder is named data-intelligence-project)
 
 | טבלה | שורה אחת = | מה יש בה |
 |---|---|---|
-| `clean.jobs` | **משרה אחת** בישראל, לא גרסה | כותרת, עיר, מחלקה, תיאור בלי HTML, קישור, תאריך פרסום, ומחזור חיים: `first_seen_at`, `last_seen_at`, `closed_at`, `is_active` |
+| `clean.jobs` | **משרה אחת** בישראל, לא גרסה | כותרת, עיר, מחלקה, תיאור בלי HTML, קישור, תאריך פרסום. **סיווג:** `role_category`, `is_tech`, `seniority`, `employment_type`. **מחזור חיים:** `first_seen_at`, `last_seen_at`, `closed_at`, `is_active` |
 | `clean.companies` | חברה | מקור, מזהה, שם לתצוגה |
 | `clean.locations` | עיר בישראל | שם קנוני ואזור, מתוך `config/locations.yaml` |
 | `clean.etl_state` | שורה אחת בלבד | מספר ריצת האיסוף האחרונה שעובדה |
@@ -356,15 +358,34 @@ FROM raw.ingestion_runs ORDER BY run_id DESC;
 
 **מגבלה ידועה:** אם משרה משתנה מגרסה א' לב' ואז **חוזרת בדיוק** לא', השכבה הגולמית לא שומרת את א' שוב (D-12). לכן `clean` תמשיך להציג את ב' עד השינוי הבא. נדיר מאוד, ותועד בקוד.
 
+### 2026-11-11: שלב 3ב, סיווג משרות לפי הכותרת ✅ (במחשב המקומי)
+
+**איך:** קובץ כללים חדש, `config/roles.yaml`. לכל סוג יש מילות מפתח. הכללים נבדקים **לפי הסדר**, והראשון שמתאים מנצח. השאלה שמאחורי הסדר: "מה האדם הזה עושה כל היום?". לכן `Product Manager - AI Security` הוא Product, ו-`Sales Engineer` הוא Sales. מילים כלליות כמו `Engineer` נבדקות אחרונות.
+
+**החלטות (SRS v2.4):**
+- **21 סוגי תפקידים.** `is_tech`: כן לפיתוח, נתונים, אבטחה, DevOps, QA ו-IT. לא ל-Product, Design ותפקידים עסקיים.
+- **ותק:** Junior, Senior, Staff / Principal, Team Lead, Manager, Director+, ו-**Not specified**. לא ממציאים רמה שלא נכתבה. `Manager` לבדה היא לא רמה: ב-`Product Manager` היא שם התפקיד.
+- **`employment_type`:** Full-time, Temporary (בעיקר החלפות חופשת לידה), Part-time. משרה זמנית היא לא תקן חדש.
+- **`workplace_type` הוסר:** רק 2 מתוך 280 משרות ציינו אותו.
+- **D-16, שחזור אוטומטי:** טביעת אצבע של קבצי הכללים נשמרת ב-`etl_state`. שינוי בכללים, ה-`transform` הבא משחזר הכול לבד, גם בענן.
+
+**תהליך:** הרצנו את הכללים על כל 280 הכותרות האמיתיות לפני שחיברנו אותם. נמצאו ותוקנו 3 טעויות: `MacOS` סיווג חוקר אבטחה כ-Mobile, `CTO Office` סיווג מפתחים כ-Operations, ו-`Networking Group` סיווג מפתח כ-DevOps.
+
+**תוצאות (משרות פתוחות, במחשב המקומי):**
+- 161 משרות טכנולוגיה מתוך 280, כ-58%. הסוגים הגדולים: Product (40), Security (35), Software Engineering (30).
+- **ותק:** כמחצית מהמשרות לא מציינות ותק. מבין אלה שכן, Senior הוא הנפוץ ביותר.
+- **11 משרות זמניות,** כ-4%.
+- רק משרה אחת לא סווגה: `General Application (Israel)`, שהיא לא משרה אמיתית.
+- **40 בדיקות חדשות,** ובסך הכול 103. כל מקרה בבדיקות מתעד החלטה בטקסונומיה.
+
 ---
 
 ## ❓ החלטות פתוחות
 
 | מזהה | שאלה | עד מתי |
 |---|---|---|
-| Q-03 | רשימת סוגי התפקידים ורמות הוותק | שלב 3ב |
 | Q-05 | לוודא מה Neon עושה בפועל כשמגיעים למגבלת הנפח | כשנפתח את החשבון, בשלב 2 |
 
-**החלטות שנסגרו:** Q-01, מקום האיסוף: בענן (D-10). Q-02, רשימת חברות ראשונית: 18 חברות. שמירת כל סוגי המשרות (חלק מ-Q-03): כן, עם `is_tech` (D-15).
+**החלטות שנסגרו:** Q-01, מקום האיסוף: בענן (D-10). Q-02, רשימת חברות ראשונית: 18 חברות. Q-03, סוגי תפקידים ורמות ותק: `config/roles.yaml` (D-15).
 
 </div>

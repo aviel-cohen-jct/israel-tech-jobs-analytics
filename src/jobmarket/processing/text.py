@@ -1,6 +1,7 @@
 """Small text-cleaning helpers used by the parsers."""
 
 import html
+import re
 from html.parser import HTMLParser
 
 # Tags that start a new line in the visible text.
@@ -48,3 +49,19 @@ def html_to_text(value: str | None) -> str | None:
     lines = (" ".join(line.split()) for line in "".join(parser.parts).splitlines())
     text = "\n".join(line for line in lines if line)
     return text or None
+
+
+def normalize_for_matching(text: str) -> str:
+    """Lowercase; "-" "–" "/" "," "(" ")" etc. become spaces; one apostrophe style; single spaces.
+
+    Used for keyword matching (cities, roles), never for stored values.
+    "Front-End Team lead" -> "front end team lead",  "Ra’anana" -> "ra'anana".
+    """
+    text = text.casefold().replace("’", "'")
+    text = re.sub(r"[-–—/,()|;:\[\]]", " ", text)
+    return " ".join(text.split())
+
+
+def phrase_pattern(phrase: str) -> re.Pattern[str]:
+    """Regex that finds a whole phrase in normalized text: "sales" does not match "salesforce"."""
+    return re.compile(rf"(?<!\w){re.escape(normalize_for_matching(phrase))}(?!\w)")
