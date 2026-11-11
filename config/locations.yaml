@@ -1,0 +1,85 @@
+# Israeli cities: one canonical name per city, plus all the ways sources write it.
+# Used by the ETL (jobmarket transform) to decide which jobs are in Israel and in which city.
+#
+# Matching is case-insensitive, ignores "-" vs space, and needs whole words
+# ("Lod" does not match "London"). When a location mentions several cities
+# ("Tel Aviv/ Netanya"), the one written first wins.
+#
+# After changing this file, rebuild the clean layer so history is fixed too (SRS D-14):
+#   uv run jobmarket transform --rebuild
+#
+# region: Center | Sharon | Jerusalem | North | South
+
+cities:
+  - city: Tel Aviv-Yafo
+    region: Center
+    aliases: [Tel Aviv, Tel-Aviv, TLV, Tel Aviv District, Gush Dan, Jaffa, Yafo, תל אביב, תל-אביב, יפו]
+  - city: Ramat Gan
+    region: Center
+    aliases: [Ramat-Gan, רמת גן]
+  - city: Givatayim
+    region: Center
+    aliases: [Givataim, גבעתיים]
+  - city: Bnei Brak
+    region: Center
+    aliases: [Bnei-Brak, בני ברק]
+  - city: Petah Tikva
+    region: Center
+    aliases: [Petah Tiqva, Petach Tikva, Petach Tikvah, Petah Tikvah, פתח תקווה, פתח תקוה]
+  - city: Holon
+    region: Center
+    aliases: [חולון]
+  - city: Rishon LeZion
+    region: Center
+    aliases: [Rishon Lezion, Rishon Le Zion, Rishon LeTsiyon, ראשון לציון]
+  - city: Or Yehuda
+    region: Center
+    aliases: [אור יהודה]
+  - city: Airport City
+    region: Center
+    aliases: [איירפורט סיטי]
+  - city: Rosh HaAyin
+    region: Center
+    aliases: [Rosh Haayin, Rosh Ha'ayin, ראש העין]
+  - city: Rehovot
+    region: Center
+    aliases: [רחובות]
+  - city: Ness Ziona
+    region: Center
+    aliases: [Nes Ziona, נס ציונה]
+  - city: Modi'in
+    region: Center
+    aliases: [Modiin, Modiin-Maccabim-Reut, מודיעין]
+  - city: Herzliya
+    region: Sharon
+    aliases: [Herzliyya, Herzelia, Herzlia, Herzliya Pituach, הרצליה]
+  - city: Ra'anana
+    region: Sharon
+    aliases: [Raanana, Ra’anana, רעננה]
+  - city: Kfar Saba
+    region: Sharon
+    aliases: [Kfar-Saba, Kefar Sava, כפר סבא]
+  - city: Hod HaSharon
+    region: Sharon
+    aliases: [Hod Hasharon, הוד השרון]
+  - city: Netanya
+    region: Sharon
+    aliases: [Natanya, נתניה]
+  - city: Caesarea
+    region: Sharon
+    aliases: [Kesarya, קיסריה]
+  - city: Jerusalem
+    region: Jerusalem
+    aliases: [ירושלים]
+  - city: Haifa
+    region: North
+    aliases: [חיפה]
+  - city: Yokneam
+    region: North
+    aliases: [Yokneam Illit, Yoqneam, Yoqneam Illit, יקנעם]
+  - city: Nazareth
+    region: North
+    aliases: [Nazrat Illit, נצרת]
+  - city: Be'er Sheva
+    region: South
+    aliases: [Beer Sheva, Beersheba, Be’er Sheva, באר שבע]

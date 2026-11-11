@@ -4,29 +4,11 @@ import pytest
 from sqlalchemy import func, select
 
 from jobmarket.companies import Company
-from jobmarket.connectors.base import Connector, FetchError, FetchResult
+from jobmarket.connectors.base import FetchError
 from jobmarket.db.models import IngestionRun, JobPayload, SourceFetch
 from jobmarket.ingestion import Collector
 
 pytestmark = pytest.mark.integration
-
-
-class FakeConnector(Connector):
-    """Returns whatever jobs we put in self.jobs[company_key]; raises if we put an exception."""
-
-    source = "greenhouse"
-
-    def __init__(self):
-        self.jobs: dict[str, list[dict] | Exception] = {}
-
-    def fetch_jobs(self, company):
-        value = self.jobs[company.key]
-        if isinstance(value, Exception):
-            raise value
-        return FetchResult(http_status=200, jobs=value)
-
-    def external_id(self, job):
-        return str(job["id"])
 
 
 def company(key: str) -> Company:
@@ -35,11 +17,6 @@ def company(key: str) -> Company:
 
 def job(id_: int, title: str = "Backend Engineer") -> dict:
     return {"id": id_, "title": title, "location": {"name": "Tel Aviv"}}
-
-
-@pytest.fixture
-def fake():
-    return FakeConnector()
 
 
 @pytest.fixture

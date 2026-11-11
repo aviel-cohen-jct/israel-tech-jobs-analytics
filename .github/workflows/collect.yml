@@ -56,3 +56,9 @@ jobs:
 
       - name: Collect jobs
         run: uv run jobmarket collect
+
+      # Raw -> clean. Runs even if some companies failed (partial run): failed companies
+      # are skipped and their jobs are never closed (SRS D-04).
+      # On the first run it processes all earlier collection runs (SRS D-14).
+      - name: Update the clean layer
+        run: uv run jobmarket transform

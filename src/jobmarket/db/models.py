@@ -4,6 +4,10 @@ Raw layer (schema "raw"): stores what the sources returned, as-is.
 It is intentionally simple and independent of the other layers:
 companies are identified by (source, company_key) text, not by a foreign key
 to a companies table. See SRS D-12 and section 5.1.
+
+Clean layer (schema "clean"): one row per Israeli job, with its lifecycle.
+Built only from the raw layer by jobmarket.transform, and can be rebuilt from it (D-14).
+See SRS section 5.2.
 """
 
 from datetime import datetime
@@ -108,4 +112,94 @@ class JobPayload(Base):
     first_fetched_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
-    fetch_id: Mapped[int] = mapped_column(ForeignKey("raw.source_fetches.fetch_id"))
+    # Indexed: the ETL reads "payloads stored by this fetch".
+    fetch_id: Mapped[int] = mapped_column(
+        ForeignKey("raw.source_fetches.fetch_id"), index=True
+    )
+
+
+# --------------------------------------------------------------------------------------
+# Clean layer
+# --------------------------------------------------------------------------------------
+
+
+class CleanCompany(Base):
+    """A company we collect from. Created by the ETL from the raw layer.
+
+    Named CleanCompany so it is not confused with jobmarket.companies.Company (the YAML entry).
+    """
+
+    __tablename__ = "companies"
+    __table_args__ = (
+        UniqueConstraint("source", "company_key", name="uq_companies_source_key"),
+        {"schema": "clean"},
+    )
+
+    company_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    source: Mapped[str] = mapped_column(String(30))
+    company_key: Mapped[str] = mapped_column(String(200))
+    name: Mapped[str] = mapped_column(String(200))
+
+
+class Location(Base):
+    """A canonical Israeli city. Loaded from config/locations.yaml."""
+
+    __tablename__ = "locations"
+    __table_args__ = {"schema": "clean"}
+
+    location_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    city: Mapped[str] = mapped_column(String(100), unique=True)
+    region: Mapped[str] = mapped_column(String(50))
+
+
+class Job(Base):
+    """One job (not one version of it), with its lifecycle (D-03, D-04, D-05).
+
+    All timestamps except published_at come from the collection run that produced them,
+    never from the clock, so a rebuild gives identical results (D-14).
+    """
+
+    __tablename__ = "jobs"
+    __table_args__ = (
+        UniqueConstraint("company_id", "external_id", name="uq_jobs_company_external"),
+        Index("ix_jobs_company_active", "company_id", "is_active"),
+        {"schema": "clean"},
+    )
+
+    job_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    company_id: Mapped[int] = mapped_column(ForeignKey("clean.companies.company_id"))
+    external_id: Mapped[str] = mapped_column(String(200))
+
+    title: Mapped[str] = mapped_column(Text)
+    location_raw: Mapped[str | None] = mapped_column(Text)  # as the source wrote it
+    location_id: Mapped[int | None] = mapped_column(
+        ForeignKey("clean.locations.location_id")
+    )  # null = Israeli, but the city was not recognized
+    department: Mapped[str | None] = mapped_column(Text)  # informational only
+    description_text: Mapped[str | None] = mapped_column(Text)  # HTML removed
+    url: Mapped[str | None] = mapped_column(Text)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    is_active: Mapped[bool] = mapped_column(Boolean)
+    # True if the job already existed in the company's first successful fetch,
+    # so first_seen_at is not its real opening date (D-05).
+    seen_in_first_run: Mapped[bool] = mapped_column(Boolean)
+
+    content_hash: Mapped[str] = mapped_column(String(64))  # of the current raw version
+    content_updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class EtlState(Base):
+    """Single row: the last collection run the ETL has processed (D-14)."""
+
+    __tablename__ = "etl_state"
+    __table_args__ = {"schema": "clean"}
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)  # always 1
+    last_run_id: Mapped[int] = mapped_column(BigInteger)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )

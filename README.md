@@ -12,10 +12,10 @@
 
 | | |
 |---|---|
-| **שלב נוכחי** | שלב 3: עיבוד ושכבה נקייה. התוכנית אושרה, הקוד עוד לא התחיל |
-| **מה עובד** | **איסוף יומי אוטומטי בענן:** GitHub Actions אוסף פעמיים ביום, ב-04:17 וב-16:17 UTC, מ-18 חברות, כ-1,000 משרות, ושומר ב-Neon. בדיקות אוטומטיות רצות בכל העלאה. 28 בדיקות עוברות |
+| **שלב נוכחי** | שלב 3: עיבוד ושכבה נקייה. **3א הושלם במחשב המקומי** |
+| **מה עובד** | **איסוף יומי אוטומטי בענן:** GitHub Actions אוסף פעמיים ביום, ב-04:17 וב-16:17 UTC, מ-18 חברות, כ-1,000 משרות, ושומר ב-Neon. בדיקות אוטומטיות רצות בכל העלאה. 63 בדיקות עוברות. **חדש:** `jobmarket transform` בונה את השכבה הנקייה, `clean`, ורץ בענן מיד אחרי האיסוף |
 | **לבדוק** | שהריצות המתוזמנות רצות, פעמיים ביום: 04:17 ו-16:17 UTC. ב-GitHub: לשונית **Actions** ← **Daily collection**. אמור להופיע "scheduled" |
-| **הצעד הבא** | שלב 3א: הסבר על מבנה טבלאות `clean`, עמודה אחר עמודה. אחרי אישור, כתיבת הקוד |
+| **הצעד הבא** | לוודא בענן: הרצה ידנית של **Daily collection**, ובדיקה ב-Neon שטבלאות `clean` התמלאו. אחר כך שלב 3ב: סיווג תפקידים |
 
 ---
 
@@ -46,6 +46,9 @@ uv run ruff check .
 
 # 7. Collect jobs from all companies into the local DB
 uv run jobmarket collect
+
+# 8. Build / update the clean layer from the raw layer
+uv run jobmarket transform
 ```
 
 </div>
@@ -60,6 +63,7 @@ uv run jobmarket collect
 | `uv run pytest tests/unit` | מריצה רק בדיקות יחידה, בלי צורך ב-DB |
 | `uv add <ספרייה>` | מוסיפה ספרייה לפרויקט |
 | `uv run jobmarket collect --only wizinc` | אוספת רק מחברה אחת, לפי המזהה שלה |
+| `uv run jobmarket transform --rebuild` | מוחקת את `clean` ובונה אותה מחדש מכל ההיסטוריה. מריצים אחרי שינוי ב-`locations.yaml` או בכללי העיבוד |
 | `uv run alembic current` | מציגה באיזו גרסת מבנה נמצא מסד הנתונים |
 | `uv run alembic revision --autogenerate -m "..."` | יוצרת קובץ הגירה חדש אחרי שינוי במודלים |
 | `docker exec -it jobmarket-db psql -U jobmarket` | פותחת שורת פקודה של SQL בתוך מסד הנתונים |
@@ -81,10 +85,15 @@ israel-tech-jobs-analytics/ # (local folder is named data-intelligence-project)
 │   │   ├── base.py         #     Common interface all connectors implement
 │   │   └── greenhouse.py   #     Greenhouse API: fetch, retry, errors
 │   ├── ingestion.py        #   The collector: fetch every company -> raw layer
-│   ├── cli.py              #   Command line: `jobmarket collect`
+│   ├── transform.py        #   The ETL: raw layer -> clean layer (lifecycle, rebuild)
+│   ├── processing/         #   Cleaning helpers used by the ETL
+│   │   ├── parsers.py      #     Raw payload -> JobRecord (one function per source)
+│   │   ├── locations.py    #     Recognizing Israeli cities in location text
+│   │   └── text.py         #     Whitespace and HTML -> plain text
+│   ├── cli.py              #   Command line: `jobmarket collect`, `jobmarket transform`
 │   └── db/
 │       ├── engine.py       #     Database connection
-│       └── models.py       #     Table definitions (raw layer)
+│       └── models.py       #     Table definitions (raw + clean layers)
 ├── migrations/             # Alembic: versioned changes to the DB structure
 │   └── versions/           #   One file per change, applied in order
 ├── tests/
@@ -92,7 +101,8 @@ israel-tech-jobs-analytics/ # (local folder is named data-intelligence-project)
 │   ├── integration/        # Tests against a real PostgreSQL (separate test DB)
 │   └── fixtures/           # Saved real API responses used by tests
 ├── config/
-│   └── companies.yaml      # Companies to collect from (verified)
+│   ├── companies.yaml      # Companies to collect from (verified)
+│   └── locations.yaml      # Israeli cities, regions and their spellings
 ├── docs/
 │   └── SRS.md              # Requirements spec
 ├── alembic.ini             # Alembic settings (no DB password here)
@@ -127,6 +137,32 @@ israel-tech-jobs-analytics/ # (local folder is named data-intelligence-project)
 | `raw.job_payloads` | גרסה אחת של משרה | התוכן המלא כ-JSON. נשמרת **רק כשמשרה חדשה או השתנתה** |
 
 השכבה מזהה חברה לפי טקסט (`greenhouse` ו-`wizinc`), ולא לפי קישור לטבלה אחרת. ככה היא נשארת פשוטה ועצמאית.
+
+### השכבה הנקייה (`clean`)
+
+נבנית **רק** מהשכבה הגולמית, על ידי `jobmarket transform`. אפשר למחוק ולבנות אותה מחדש בכל רגע (D-14).
+
+| טבלה | שורה אחת = | מה יש בה |
+|---|---|---|
+| `clean.jobs` | **משרה אחת** בישראל, לא גרסה | כותרת, עיר, מחלקה, תיאור בלי HTML, קישור, תאריך פרסום, ומחזור חיים: `first_seen_at`, `last_seen_at`, `closed_at`, `is_active` |
+| `clean.companies` | חברה | מקור, מזהה, שם לתצוגה |
+| `clean.locations` | עיר בישראל | שם קנוני ואזור, מתוך `config/locations.yaml` |
+| `clean.etl_state` | שורה אחת בלבד | מספר ריצת האיסוף האחרונה שעובדה |
+
+**שני כללים שמאפשרים שחזור:** כל זמן נלקח מריצת האיסוף (`started_at`), אף פעם לא מהשעון. והריצות מעובדות אחת אחרי השנייה, לפי הסדר.
+
+**שאילתה לדוגמה, משרות פתוחות לפי חברה:**
+
+<div dir="ltr">
+
+```sql
+SELECT c.name, count(*) AS open_jobs
+FROM clean.jobs j JOIN clean.companies c USING (company_id)
+WHERE j.is_active
+GROUP BY c.name ORDER BY open_jobs DESC;
+```
+
+</div>
 
 ---
 
@@ -297,6 +333,26 @@ FROM raw.ingestion_runs ORDER BY run_id DESC;
 - **D-14, שחזור:** ה-ETL מעבד ריצה אחרי ריצה, לוקח את הזמן מהריצה ולא מהשעון, וזוכר איפה עצר. `transform --rebuild` בונה את `clean` מחדש מכל ההיסטוריה.
 - **D-15:** ב-`clean` רק משרות בישראל, מכל סוגי התפקידים, עם `role_category` ו-`is_tech`.
 - **חלוקה:** 3א בסיס ומחזור חיים, 3ב סיווג תפקידים, 3ג טכנולוגיות.
+
+### 2026-11-11: שלב 3א, השכבה הנקייה ✅ (במחשב המקומי)
+
+**התזמון בענן:** הריצה של 16:17 UTC אתמול רצה בפועל רק ב-21:49 UTC, באיחור של 5.5 שעות. זה עיכוב של GitHub ולא בעיית שעון. עיכובים לא פוגעים בנתונים, כי הזמן של כל ריצה נשמר. ממשיכים לעקוב.
+
+**מה נבנה:**
+- **ארבע טבלאות בסכמה `clean`**, בהגירה חדשה. בנוסף, אינדקס על `raw.job_payloads.fetch_id`, כי ה-ETL קורא לפיו.
+- **`config/locations.yaml`:** 24 ערים בישראל, עם אזור וכל צורות הכתיב, כולל עברית.
+- **`processing/`:** פענוח משרה של Greenhouse לרשומה אחידה, ניקוי HTML וזיהוי ערים.
+- **`transform.py`:** עיבוד ריצה אחרי ריצה. משרה חדשה נוצרת, משרה שנראתה שוב מתעדכנת, משרה שנעלמה נסגרת, ומשרה שחזרה נפתחת מחדש. חברה שהמשיכה ממנה נכשלה לא נוגעים בה (D-04).
+- **`jobmarket transform`** ו-`--rebuild`, ושלב חדש ב-`collect.yml` אחרי האיסוף.
+- **35 בדיקות חדשות,** ובסך הכול 63.
+
+**תוצאות במחשב המקומי:**
+- ריצה 1: 268 משרות בישראל. **לכולן זוהתה עיר:** 216 בתל אביב, 50 בהרצליה ו-2 ברמת גן.
+- ריצה 2, יומיים אחרי: 12 נפתחו, 4 שונו ו-8 נסגרו.
+- **בדיקת D-14 על נתונים אמיתיים:** שחזור מלא מול עיבוד יומי. 280 שורות בשניהם, ו-0 הבדלים.
+- **בדיקה שהבדיקות עובדות:** הכנסנו בכוונה `now()` במקום זמן הריצה, ו-6 בדיקות נכשלו.
+
+**מגבלה ידועה:** אם משרה משתנה מגרסה א' לב' ואז **חוזרת בדיוק** לא', השכבה הגולמית לא שומרת את א' שוב (D-12). לכן `clean` תמשיך להציג את ב' עד השינוי הבא. נדיר מאוד, ותועד בקוד.
 
 ---
 

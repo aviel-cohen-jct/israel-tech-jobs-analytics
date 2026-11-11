@@ -228,11 +228,14 @@ companies.yaml
 
 ### 5.2 Clean (`clean` schema)
 
-- `companies`: company_id, name, ats, ats_identifier, enabled
-- `jobs`: job_id (surrogate), source, company_id (FK), external_id, title, role_category, seniority, location_raw, location_id (FK), employment_type, workplace_type, description_text, url, published_at, first_seen_at, last_seen_at, closed_at, is_active, seen_in_first_run, content_hash, updated_at
-  - `UNIQUE (source, company_id, external_id)`
+- `companies`: company_id, source, company_key, name. `UNIQUE (source, company_key)`. השם נלקח מ-`companies.yaml`.
+- `jobs`: job_id (surrogate), company_id (FK), external_id, title, location_raw, location_id (FK, null כשהעיר לא זוהתה), department (לידיעה בלבד), description_text (בלי HTML), url, published_at, first_seen_at, last_seen_at, closed_at, is_active, seen_in_first_run, content_hash, content_updated_at
+  - `UNIQUE (company_id, external_id)`
+  - כל הזמנים, חוץ מ-`published_at`, נלקחים מ-`started_at` של ריצת האיסוף (D-14).
+  - `seen_in_first_run` נקבע **לכל חברה**: המשרה הייתה כבר במשיכה המוצלחת הראשונה מאותה חברה.
+  - Phase 3ב מוסיף: role_category, seniority, is_tech, workplace_type. `employment_type` לא נמסר ב-Greenhouse.
 - `job_technologies`: job_id (FK), technology_id (FK), PK משותף
-- `rejected_records`: run_id, source, company_id, reason, payload (JSONB)
+- `rejected_records`: run_id, source, company_id, reason, payload (JSONB). **נדחה ל-Phase 3ב.** בינתיים רשומה פגומה נספרת ונרשמת בלוג.
 - `etl_state`: הריצה האחרונה שעובדה (D-14)
 - מילוני ייחוס: `technologies` (שם, קטגוריה), `locations` (עיר קנונית, אזור). הכינויים נטענים מקבצי ה-YAML.
 

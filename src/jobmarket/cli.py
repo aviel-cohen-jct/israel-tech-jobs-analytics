@@ -2,6 +2,8 @@
 
     uv run jobmarket collect                 # collect from all enabled companies
     uv run jobmarket collect --only wizinc   # just one company (by its key)
+    uv run jobmarket transform               # raw -> clean, only runs not processed yet
+    uv run jobmarket transform --rebuild     # wipe clean and rebuild it from all raw history
 
 The same command runs locally and in GitHub Actions; only DATABASE_URL differs.
 """
@@ -18,6 +20,8 @@ from jobmarket.config import get_settings
 from jobmarket.connectors import GreenhouseConnector
 from jobmarket.db import get_engine, get_session_factory
 from jobmarket.ingestion import Collector
+from jobmarket.processing.locations import DEFAULT_LOCATIONS_FILE, load_cities
+from jobmarket.transform import Transformer
 
 
 def _collect(args: argparse.Namespace) -> int:
@@ -48,6 +52,20 @@ def _collect(args: argparse.Namespace) -> int:
     return 1 if summary.status == "failed" else 0
 
 
+def _transform(args: argparse.Namespace) -> int:
+    # Display names come from companies.yaml (also disabled ones: their history stays).
+    companies = load_companies(args.companies, only_enabled=False)
+    engine = get_engine()
+    transformer = Transformer(
+        get_session_factory(engine),
+        cities=load_cities(args.locations),
+        company_names={(c.ats, c.key): c.name for c in companies},
+    )
+    transformer.run(rebuild=args.rebuild)
+    engine.dispose()
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="jobmarket")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -56,6 +74,14 @@ def main(argv: list[str] | None = None) -> int:
     collect.add_argument("--companies", type=Path, default=DEFAULT_COMPANIES_FILE)
     collect.add_argument("--only", nargs="+", metavar="KEY", help="company keys to collect")
     collect.set_defaults(func=_collect)
+
+    transform = sub.add_parser("transform", help="update the clean layer from the raw layer")
+    transform.add_argument(
+        "--rebuild", action="store_true", help="wipe the clean layer and rebuild it from all runs"
+    )
+    transform.add_argument("--companies", type=Path, default=DEFAULT_COMPANIES_FILE)
+    transform.add_argument("--locations", type=Path, default=DEFAULT_LOCATIONS_FILE)
+    transform.set_defaults(func=_transform)
 
     args = parser.parse_args(argv)
     logging.basicConfig(

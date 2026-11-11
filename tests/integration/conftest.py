@@ -14,6 +14,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 
 from jobmarket.config import get_settings
+from jobmarket.connectors.base import Connector, FetchResult
 from jobmarket.db import get_session_factory
 
 
@@ -54,8 +55,32 @@ def session_factory(test_engine):
     with test_engine.begin() as conn:
         conn.execute(
             text(
-                "TRUNCATE raw.job_payloads, raw.source_fetches, raw.ingestion_runs "
+                "TRUNCATE raw.job_payloads, raw.source_fetches, raw.ingestion_runs, "
+                "clean.jobs, clean.companies, clean.locations, clean.etl_state "
                 "RESTART IDENTITY CASCADE"
             )
         )
     return get_session_factory(test_engine)
+
+
+class FakeConnector(Connector):
+    """Returns whatever jobs we put in self.jobs[company_key]; raises if we put an exception."""
+
+    source = "greenhouse"
+
+    def __init__(self):
+        self.jobs: dict[str, list[dict] | Exception] = {}
+
+    def fetch_jobs(self, company):
+        value = self.jobs[company.key]
+        if isinstance(value, Exception):
+            raise value
+        return FetchResult(http_status=200, jobs=value)
+
+    def external_id(self, job):
+        return str(job["id"])
+
+
+@pytest.fixture
+def fake():
+    return FakeConnector()
