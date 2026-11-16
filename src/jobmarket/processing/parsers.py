@@ -96,7 +96,53 @@ def parse_ashby(payload: dict[str, Any]) -> JobRecord | None:
     )
 
 
+def _from_epoch_ms(value: Any) -> datetime | None:
+    """Milliseconds since 1970 (Lever's createdAt) -> UTC datetime."""
+    if not isinstance(value, int | float) or isinstance(value, bool):
+        return None
+    return datetime.fromtimestamp(value / 1000, tz=UTC)
+
+
+def parse_lever(payload: dict[str, Any]) -> JobRecord | None:
+    """None if the job is unusable (no title).
+
+    Lever splits the description into parts: an opening (descriptionPlain), titled lists in HTML
+    ("What You Need to Succeed" - usually where the technologies are), and a closing
+    (additionalPlain). All of them are joined, so no requirement is lost.
+    """
+    title = clean_whitespace(payload.get("text"))  # Lever calls the title "text"
+    if not title:
+        return None
+    categories = payload.get("categories") or {}
+
+    # "country" belongs to the primary location only, so "(Israel)" is added right after it:
+    # "Tel Aviv (Israel); London", never "Tel Aviv; London (Israel)".
+    primary = clean_whitespace(categories.get("location"))
+    if payload.get("country") == "IL" and "israel" not in (primary or "").casefold():
+        primary = f"{primary} (Israel)" if primary else "Israel"
+    others = [clean_whitespace(x) for x in categories.get("allLocations") or []]
+    others = [x for x in others if x and x != clean_whitespace(categories.get("location"))]
+    location = "; ".join(p for p in [primary, *others] if p) or None
+
+    parts = [clean_multiline(payload.get("descriptionPlain"))]
+    for section in payload.get("lists") or []:
+        parts.append(clean_whitespace(section.get("text")))  # the list's heading
+        parts.append(html_to_text(section.get("content")))
+    parts.append(clean_multiline(payload.get("additionalPlain")))
+    description = "\n".join(p for p in parts if p) or None
+
+    return JobRecord(
+        title=title,
+        location_raw=location,
+        department=clean_whitespace(categories.get("department") or categories.get("team")),
+        description_text=description,
+        url=clean_whitespace(payload.get("hostedUrl")),
+        published_at=_from_epoch_ms(payload.get("createdAt")),
+    )
+
+
 PARSERS: dict[str, Callable[[dict[str, Any]], JobRecord | None]] = {
     "greenhouse": parse_greenhouse,
     "ashby": parse_ashby,
+    "lever": parse_lever,
 }

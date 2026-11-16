@@ -17,7 +17,7 @@ import httpx
 
 from jobmarket.companies import DEFAULT_COMPANIES_FILE, load_companies
 from jobmarket.config import get_settings
-from jobmarket.connectors import AshbyConnector, GreenhouseConnector
+from jobmarket.connectors import AshbyConnector, GreenhouseConnector, LeverConnector
 from jobmarket.db import get_engine, get_session_factory
 from jobmarket.ingestion import Collector
 from jobmarket.processing.locations import DEFAULT_LOCATIONS_FILE, load_cities
@@ -40,7 +40,11 @@ def _collect(args: argparse.Namespace) -> int:
     with httpx.Client(timeout=settings.http_timeout_seconds, headers=headers) as client:
         collector = Collector(
             get_session_factory(engine),
-            {"greenhouse": GreenhouseConnector(client), "ashby": AshbyConnector(client)},
+            {
+                "greenhouse": GreenhouseConnector(client),
+                "ashby": AshbyConnector(client),
+                "lever": LeverConnector(client),
+            },
             environment=settings.environment,
             request_delay_seconds=settings.request_delay_seconds,
             db_size_limit_bytes=settings.db_size_limit_bytes,

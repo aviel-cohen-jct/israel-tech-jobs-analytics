@@ -13,9 +13,9 @@
 | | |
 |---|---|
 | **שלב נוכחי** | שלב 3: עיבוד ושכבה נקייה. 3א ✅, 3ב ✅, 3ג ✅. **שלב 3 הושלם ואומת בענן** |
-| **מה עובד** | **איסוף יומי אוטומטי בענן:** GitHub Actions אוסף פעמיים ביום, ב-04:17 וב-16:17 UTC, מ-33 חברות (Greenhouse ו-Ashby), כ-1,300 משרות, ושומר ב-Neon. בדיקות אוטומטיות רצות בכל העלאה. 156 בדיקות עוברות. **חדש:** `jobmarket transform` בונה את השכבה הנקייה, `clean`, ורץ בענן מיד אחרי האיסוף |
+| **מה עובד** | **איסוף יומי אוטומטי בענן:** GitHub Actions אוסף פעמיים ביום, ב-04:17 וב-16:17 UTC, מ-35 חברות (Greenhouse, Ashby ו-Lever), כ-1,350 משרות, ושומר ב-Neon. בדיקות אוטומטיות רצות בכל העלאה. 169 בדיקות עוברות. **חדש:** `jobmarket transform` בונה את השכבה הנקייה, `clean`, ורץ בענן מיד אחרי האיסוף |
 | **לבדוק** | שהריצות המתוזמנות רצות, פעמיים ביום. GitHub מאחר באופן קבוע: ה-04:17 רץ בפועל בסביבות 12:00 UTC, וה-16:17 בסביבות 21:30. זה תקין |
-| **הצעד הבא** | לוודא בענן ש-Ashby עובדת. אחר כך 4ג: מחבר ל-Lever |
+| **הצעד הבא** | לוודא בענן ש-Lever עובדת. אחר כך שלב 5: אנליטיקה |
 
 ---
 
@@ -85,7 +85,8 @@ israel-tech-jobs-analytics/ # (local folder is named data-intelligence-project)
 │   │   ├── base.py         #     Common interface all connectors implement
 │   │   ├── http.py         #     Shared base for JSON APIs: request, retries, errors
 │   │   ├── greenhouse.py   #     Greenhouse: URL + where the jobs are in the answer
-│   │   └── ashby.py        #     Ashby: same, and skips unlisted jobs
+│   │   ├── ashby.py        #     Ashby: same, and skips unlisted jobs
+│   │   └── lever.py        #     Lever: the answer is the list itself
 │   ├── ingestion.py        #   The collector: fetch every company -> raw layer
 │   ├── transform.py        #   The ETL: raw layer -> clean layer (lifecycle, rebuild)
 │   ├── processing/         #   Cleaning helpers used by the ETL
@@ -440,7 +441,7 @@ FROM raw.ingestion_runs ORDER BY run_id DESC;
 **פער שהתגלה בסיווג:** 8 מהכותרות החדשות לא התאימו לאף כלל, למשל `Search User Acquisition Manager`, `VP Data` ו-`Head of Supply Chain`. נוספו מילות מפתח ל-`roles.yaml`, והשחזור האוטומטי (D-16) סיווג מחדש את כל ההיסטוריה. נשארה ב-`Other` רק `General Application`, שהיא לא משרה אמיתית. לא נוספה המילה `growth` לבדה, כי אז `Growth Engineer` היה מסווג כ-Marketing.
 
 
-### 2026-11-16: שלב 4ב, מחבר ל-Ashby ✅ (במחשב המקומי)
+### 2026-11-16: שלב 4ב, מחבר ל-Ashby ✅
 
 **מה זה Ashby:** מערכת גיוס אמריקאית מ-2018, פופולרית אצל סטארטאפים. ה-API של לוח המשרות ציבורי, בלי מפתח.
 
@@ -453,6 +454,39 @@ FROM raw.ingestion_runs ORDER BY run_id DESC;
 - **19 בדיקות חדשות,** ובסך הכול 156. כולל קובץ דוגמה עם 2 משרות אמיתיות, ובדיקת ETL שמערבבת Greenhouse ו-Ashby באותה ריצה.
 
 **תוצאות במחשב המקומי:** 54 משרות חדשות בישראל. 5 כותרות חשפו פערים בסיווג, למשל `Product Economy Manager` של Moon Active ו-`Compliance Manager`, ונוספו מילות מפתח.
+
+**אימות בענן:** Ashby: 6 חברות ו-54 משרות פתוחות בישראל, כמו במחשב.
+
+### 2026-11-16: שלב 4ג, מחבר ל-Lever ✅ (במחשב המקומי)
+
+**מה זה Lever:** מערכת גיוס אמריקאית מ-2012. ה-API ציבורי, ובתיעוד כתוב במפורש שמשרות שפורסמו גלויות לכולם.
+
+**במה Lever שונה:**
+- **התשובה היא ישר רשימה,** בלי מפתח `jobs`.
+- **הכותרת נקראת `text`.**
+- **התיאור מפוצל:** פתיחה (`descriptionPlain`), **רשימות עם כותרות** ב-HTML, וסיום (`additionalPlain`). הדרישות, ולכן הטכנולוגיות, נמצאות ברשימות. המפענח מחבר את שלושת החלקים, אחרת היינו מפספסים אותן.
+- **קוד מדינה** (`country: "IL"`), ששייך **למיקום הראשי בלבד.** לכן "(Israel)" מתווסף רק אחריו: `Tel Aviv (Israel); London`.
+- **תאריך כמספר:** אלפיות שנייה מאז 1970.
+
+**מה נבנה:** `connectors/lever.py` (כ-10 שורות, בזכות המחבר המשותף), `parse_lever`, ו-2 חברות: WalkMe ו-Cloudinary. 13 בדיקות חדשות, ובסך הכול 169.
+
+**תוצאות במחשב המקומי:** 13 משרות חדשות בישראל. **שלוש בעיות שנמצאו ותוקנו:**
+- **`SAP` הופיע ב-8 משרות של WalkMe,** כי בכל משרה שלה כתוב `WalkMe, an SAP company`. זה משפט קבוע של החברה, לא דרישה. נוסף לביטויים שנמחקים לפני החיפוש. אחרי התיקון: אזכור אמיתי אחד.
+- **`Tel Aviv; London (Israel)`** נראה כאילו לונדון בישראל. תוקן ל-`Tel Aviv (Israel); London`.
+- **2 כותרות לא סווגו:** `Head of MIS` ו-`... Program Management`. נוספו מילות מפתח.
+
+**5 משרות של Cloudinary בלי עיר:** החברה כותבת רק `Israel`. הן נספרות כמשרות בישראל, עם `location_id` ריק, כמו שתכננו בשלב 3א.
+
+### סיכום שלב 4: מקורות נוספים
+
+| | חברות | משרות פתוחות בישראל (במחשב המקומי) |
+|---|---|---|
+| Greenhouse | 27 (18 + 9 חדשות) | 323 |
+| Ashby | 6 | 54 |
+| Lever | 2 | 13 |
+| **סה"כ** | **35** | **390**, לעומת ~280 לפני השלב |
+
+**מגבלה שחשוב לדעת:** monday, Wix, Fiverr ו-HiBob לא נמצאות באף מקור ציבורי. בנוסף, חלק מהחברות מפרסמות במקורות האלה רק את המשרות שלהן בחו"ל. לכן הנתונים מייצגים **חלק** משוק ההייטק בישראל, לא את כולו. גילוי חברות הוא עבודה מתמשכת.
 
 ---
 

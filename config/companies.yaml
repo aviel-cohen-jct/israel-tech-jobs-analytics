@@ -4,6 +4,7 @@
 # ats: greenhouse | ashby | lever   (Comeet was removed: its API needs a company token, SRS D-18)
 # Greenhouse: board_token -> https://boards-api.greenhouse.io/v1/boards/{board_token}/jobs
 # Ashby:      board       -> https://api.ashbyhq.com/posting-api/job-board/{board}
+# Lever:      board       -> https://api.lever.co/v0/postings/{board}?mode=json
 
 verified_on: 2026-11-08
 
@@ -45,3 +46,7 @@ companies:
   - { name: HoneyBook,  ats: ashby, board: honeybook,  israel_jobs_at_verification: 4,  enabled: true }
   - { name: Finout,     ats: ashby, board: finout,     israel_jobs_at_verification: 3,  enabled: true }
   - { name: Redis,      ats: ashby, board: redis,      israel_jobs_at_verification: 1,  enabled: true }
+
+  # Lever, added 2026-11-16 (Phase 4c).
+  - { name: WalkMe,     ats: lever, board: walkme,     israel_jobs_at_verification: 8, enabled: true }
+  - { name: Cloudinary, ats: lever, board: cloudinary, israel_jobs_at_verification: 5, enabled: true }

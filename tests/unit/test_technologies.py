@@ -53,6 +53,7 @@ def test_finds_technologies(extract, text, expected):
         "the rest of the customer journey",
         "threat actors, malware, phishing, C&C",  # command-and-control, not C
         "a mouse cursor",  # lowercase: not the Cursor editor
+        "WalkMe, an SAP company, pioneered",  # company boilerplate, not a requirement
         "to spark curiosity",  # lowercase: not Apache Spark
     ],
 )

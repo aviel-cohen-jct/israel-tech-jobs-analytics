@@ -30,7 +30,8 @@ role_categories:
       is_tech: false
       keywords: [product manager, product management, product owner, product lead, product associate,
                  director of product, head of product, vp product, vp of product,
-                 product group, product economy, product monetization, program manager, project manager]
+                 product group, product economy, product monetization, program manager, project manager,
+                 program management]
     - name: Finance
       is_tech: false
       keywords: [finance, financial, fp&a, controller, bookkeeper, accountant, accounting, accounts payable,
@@ -83,7 +84,7 @@ role_categories:
                  algorithm, algorithms, decision scientist, applied scientist, prompt engineer, agentic]
     - name: IT
       is_tech: true
-      keywords: [it, service desk, helpdesk, help desk, system administrator, sysadmin, salesforce,
+      keywords: [it, mis, service desk, helpdesk, help desk, system administrator, sysadmin, salesforce,
                  business applications, applications & integrations, information systems, erp, netsuite]
     - name: DevOps & Infrastructure
       is_tech: true

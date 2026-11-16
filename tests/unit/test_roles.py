@@ -53,6 +53,9 @@ def classifier():
         ("Product Economy Manager", "Product", False),
         ("Market Researcher", "Marketing", False),
         ("Team Lead R&D, Monetization", "Software Engineering", True),  # not Product
+        # Added after the Phase 4c (Lever) companies:
+        ("Head of MIS", "IT", True),
+        ("Senior Global Corporate Program Management", "Product", False),
         ("General Application (Israel)", "Other", False),
     ],
 )

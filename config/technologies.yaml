@@ -16,7 +16,9 @@
 #
 # Changing this file is enough: the next `jobmarket transform` rebuilds the clean layer (D-16).
 
-ignore_phrases: ["R&D", "C&C", "C-level", "C level", "C-suite", "Go-To-Market", "Go To Market", "go-to"]
+# "WalkMe, an SAP company": company boilerplate in every WalkMe job, not a requirement.
+ignore_phrases: ["R&D", "C&C", "C-level", "C level", "C-suite", "Go-To-Market", "Go To Market", "go-to",
+                 "an SAP company"]
 
 technologies:
   # ---------------------------------------------------------------- Languages

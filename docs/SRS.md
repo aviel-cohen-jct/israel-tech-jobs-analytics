@@ -409,7 +409,7 @@ israel-tech-jobs-analytics/
 | 3א. Clean ו-ETL בסיסי | טבלאות Clean, סינון לישראל, נרמול מיקומים, הסרת HTML, מחזור חיים של משרות (D-03, D-04), ETL שאפשר לשחזר (D-14), `jobmarket transform` ב-`collect.yml` | `clean.jobs` מתעדכן אחרי כל ריצה |
 | 3ב. סיווג תפקידים | `role_category`, `seniority` ו-`is_tech`, לפי מילות מפתח בכותרת (Q-03) | כל משרה מסווגת |
 | 3ג. טכנולוגיות | `technologies.yaml` וחילוץ מהתיאור | `clean.job_technologies` |
-| 4. Connectors נוספים | חברות נוספות ב-Greenhouse, connector ל-Ashby, ואחריו Lever | כיסוי רחב יותר |
+| 4. Connectors נוספים ✅ | חברות נוספות ב-Greenhouse, connector ל-Ashby, ואחריו Lever | **35 חברות** (Greenhouse 27, Ashby 6, Lever 2), כ-390 משרות בישראל |
 | 5. Analytics | Star Schema, שאילתות KPI, משך פתיחה | סכמת `analytics` |
 | 6. API | FastAPI, endpoints ובדיקות | Swagger פעיל |
 | 7. Dashboard | Power BI | dashboard, צילומי מסך ו-PDF |
