@@ -12,10 +12,10 @@
 
 | | |
 |---|---|
-| **שלב נוכחי** | שלב 3: עיבוד ושכבה נקייה. 3א ✅, 3ב ✅ (אומתו בענן) |
-| **מה עובד** | **איסוף יומי אוטומטי בענן:** GitHub Actions אוסף פעמיים ביום, ב-04:17 וב-16:17 UTC, מ-18 חברות, כ-1,000 משרות, ושומר ב-Neon. בדיקות אוטומטיות רצות בכל העלאה. 103 בדיקות עוברות. **חדש:** `jobmarket transform` בונה את השכבה הנקייה, `clean`, ורץ בענן מיד אחרי האיסוף |
-| **לבדוק** | שהריצות המתוזמנות רצות, פעמיים ביום: 04:17 ו-16:17 UTC. ב-GitHub: לשונית **Actions** ← **Daily collection**. אמור להופיע "scheduled" |
-| **הצעד הבא** | שלב 3ג: חילוץ טכנולוגיות מתיאור המשרה |
+| **שלב נוכחי** | שלב 3: עיבוד ושכבה נקייה. 3א ✅, 3ב ✅ (אומתו בענן). **3ג הושלם במחשב המקומי** |
+| **מה עובד** | **איסוף יומי אוטומטי בענן:** GitHub Actions אוסף פעמיים ביום, ב-04:17 וב-16:17 UTC, מ-18 חברות, כ-1,000 משרות, ושומר ב-Neon. בדיקות אוטומטיות רצות בכל העלאה. 131 בדיקות עוברות. **חדש:** `jobmarket transform` בונה את השכבה הנקייה, `clean`, ורץ בענן מיד אחרי האיסוף |
+| **לבדוק** | שהריצות המתוזמנות רצות, פעמיים ביום. GitHub מאחר באופן קבוע: ה-04:17 רץ בפועל בסביבות 12:00 UTC, וה-16:17 בסביבות 21:30. זה תקין |
+| **הצעד הבא** | לוודא בענן: הרצה ידנית, ובדיקה ב-Neon ש-`clean.job_technologies` התמלאה. אחר כך: סיכום שלב 3, ומעבר לשלב 4 (Comeet) או 5 (אנליטיקה) |
 
 ---
 
@@ -90,6 +90,7 @@ israel-tech-jobs-analytics/ # (local folder is named data-intelligence-project)
 │   │   ├── parsers.py      #     Raw payload -> JobRecord (one function per source)
 │   │   ├── locations.py    #     Recognizing Israeli cities in location text
 │   │   ├── roles.py        #     Title -> role category, seniority, employment type
+│   │   ├── technologies.py #     Finding named technologies in title + description
 │   │   └── text.py         #     Whitespace, HTML -> plain text, keyword matching
 │   ├── cli.py              #   Command line: `jobmarket collect`, `jobmarket transform`
 │   └── db/
@@ -104,7 +105,8 @@ israel-tech-jobs-analytics/ # (local folder is named data-intelligence-project)
 ├── config/
 │   ├── companies.yaml      # Companies to collect from (verified)
 │   ├── locations.yaml      # Israeli cities, regions and their spellings
-│   └── roles.yaml          # Rules for classifying jobs by title
+│   ├── roles.yaml          # Rules for classifying jobs by title
+│   └── technologies.yaml   # Technologies, their families and spellings
 ├── docs/
 │   └── SRS.md              # Requirements spec
 ├── alembic.ini             # Alembic settings (no DB password here)
@@ -149,6 +151,8 @@ israel-tech-jobs-analytics/ # (local folder is named data-intelligence-project)
 | `clean.jobs` | **משרה אחת** בישראל, לא גרסה | כותרת, עיר, מחלקה, תיאור בלי HTML, קישור, תאריך פרסום. **סיווג:** `role_category`, `is_tech`, `seniority`, `employment_type`. **מחזור חיים:** `first_seen_at`, `last_seen_at`, `closed_at`, `is_active` |
 | `clean.companies` | חברה | מקור, מזהה, שם לתצוגה |
 | `clean.locations` | עיר בישראל | שם קנוני ואזור, מתוך `config/locations.yaml` |
+| `clean.technologies` | טכנולוגיה | שם ומשפחה (`category`), מתוך `config/technologies.yaml` |
+| `clean.job_technologies` | **זוג** של משרה וטכנולוגיה | טבלת קישור: משרה עם 7 טכנולוגיות = 7 שורות. כך משרה יכולה להזכיר הרבה טכנולוגיות, וטכנולוגיה מוזכרת בהרבה משרות |
 | `clean.etl_state` | שורה אחת בלבד | מספר ריצת האיסוף האחרונה שעובדה |
 
 **שני כללים שמאפשרים שחזור:** כל זמן נלקח מריצת האיסוף (`started_at`), אף פעם לא מהשעון. והריצות מעובדות אחת אחרי השנייה, לפי הסדר.
@@ -379,6 +383,29 @@ FROM raw.ingestion_runs ORDER BY run_id DESC;
 - **40 בדיקות חדשות,** ובסך הכול 103. כל מקרה בבדיקות מתעד החלטה בטקסונומיה.
 
 **אימות בענן:** הרצה ידנית. המיגרציה הוסיפה את העמודות, וה-`transform` זיהה שהכללים השתנו ושחזר הכול לבד (D-16). ב-Neon: 273 משרות פתוחות, כולן מסווגות, 159 מהן טכנולוגיות (58%). רק אחת ב-`Other`.
+
+
+### 2026-11-16: שלב 3ג, טכנולוגיות ✅ (במחשב המקומי)
+
+**בדיקת האיסוף אחרי כמה ימים בלי לגעת בפרויקט:** 15 ריצות, כולן הצליחו, שתיים בכל יום ובלי חורים. GitHub מאחר באופן קבוע, 5 עד 8 שעות. זה לא פוגע בנתונים, כי הזמן האמיתי של כל ריצה נשמר.
+
+**מחקר לפני הקוד:** חיפשנו כ-150 טכנולוגיות בכל התיאורים, ובדקנו את ההקשר של המילים החשודות:
+- `R` הופיע ב-95 משרות, ו**כולן** היו `R&D`.
+- `go` הופיע ב-133, כולל `go to` ו-`Go To Market`.
+- `excel` ו-`express` הופיעו גם כפעלים: `You will excel`, `to express their personality`.
+- `AI` הופיע ב-229 משרות, בעיקר במשפטים שיווקיים כמו `for the AI era`.
+
+**החלטות (D-17):** רק טכנולוגיות עם שם. רק כתיב חד-משמעי: מילים דו-משמעיות לפי אותיות גדולות, וביטויים כמו `R&D` נמחקים לפני החיפוש. `R` יצא. כל אזכור נספר. 12 משפחות, כולל Security Tools החדשה.
+
+**מה נבנה:**
+- **`config/technologies.yaml`:** כ-190 טכנולוגיות, עם משפחה וכינויים.
+- **`processing/technologies.py`:** חיפוש בטקסט. שמות ארוכים נמצאים קודם ו"נאכלים", כך ש-`Claude Code` לא נספר גם כ-`Claude`, ו-`Spring Boot` לא גם כ-`Spring`.
+- **שתי טבלאות:** `clean.technologies` ו-`clean.job_technologies`, טבלת קישור רבים-לרבים.
+- **28 בדיקות חדשות,** ובסך הכול 131. רובן משפטים אמיתיים מהתיאורים.
+
+**בדיקה על הנתונים האמיתיים, ותיקונים:** `Oracle` תפס גם את `Oracle HCM`, מערכת משאבי אנוש, ולכן נוספה כטכנולוגיה נפרדת. נוספו `Codex`, `VertexAI`, `CloudFormation`, `Firebolt` ו-`Play Framework`.
+
+**תוצאות (במחשב המקומי):** ב-228 מתוך 280 משרות נמצאה לפחות טכנולוגיה אחת. במשרת טכנולוגיה מוזכרות בממוצע 7. במשפחת Cloud: AWS 89, GCP 53, Azure 49. כלי קוד מבוססי AI כבר מופיעים בדרישות: `Claude Code` ב-20 משרות ו-`Cursor` ב-17.
 
 ---
 

@@ -22,6 +22,7 @@ from jobmarket.db import get_engine, get_session_factory
 from jobmarket.ingestion import Collector
 from jobmarket.processing.locations import DEFAULT_LOCATIONS_FILE, load_cities
 from jobmarket.processing.roles import DEFAULT_ROLES_FILE, load_roles
+from jobmarket.processing.technologies import DEFAULT_TECHNOLOGIES_FILE, load_technologies
 from jobmarket.transform import Transformer
 
 
@@ -61,6 +62,7 @@ def _transform(args: argparse.Namespace) -> int:
         get_session_factory(engine),
         cities=load_cities(args.locations),
         roles=load_roles(args.roles),
+        technologies=load_technologies(args.technologies),
         company_names={(c.ats, c.key): c.name for c in companies},
     )
     transformer.run(rebuild=args.rebuild)
@@ -84,6 +86,7 @@ def main(argv: list[str] | None = None) -> int:
     transform.add_argument("--companies", type=Path, default=DEFAULT_COMPANIES_FILE)
     transform.add_argument("--locations", type=Path, default=DEFAULT_LOCATIONS_FILE)
     transform.add_argument("--roles", type=Path, default=DEFAULT_ROLES_FILE)
+    transform.add_argument("--technologies", type=Path, default=DEFAULT_TECHNOLOGIES_FILE)
     transform.set_defaults(func=_transform)
 
     args = parser.parse_args(argv)

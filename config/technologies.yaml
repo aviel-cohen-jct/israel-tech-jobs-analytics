@@ -1,0 +1,211 @@
+# Technologies to find in job titles and descriptions (SRS 4.3 step 4). Used by `jobmarket transform`.
+#
+# Rules (decided 2026-11-16):
+# - Only NAMED technologies (Python, AWS, Claude Code). No general concepts (AI, cloud, microservices).
+# - Only spellings that cannot be confused with normal English. A name that is also a common word
+#   gets match_case: true ("Excel" the program vs "you will excel"). If no safe spelling exists,
+#   the technology is left out (R: in our data "R" is always "R&D").
+# - Every mention counts, "required" and "nice to have" alike.
+#
+# How matching works:
+# - Whole words only: "Java" does not match "JavaScript", "SQL" does not match "MySQL".
+#   Symbols are part of the name: "C#", "C++", ".NET", "Node.js".
+# - Longer names are found first and "used up": "Spring Boot" is not also counted as "Spring",
+#   "Claude Code" is not also counted as "Claude", "React Native" is not also "React".
+# - ignore_phrases are removed from the text before searching ("R&D", "Go-To-Market").
+#
+# Changing this file is enough: the next `jobmarket transform` rebuilds the clean layer (D-16).
+
+ignore_phrases: ["R&D", "C&C", "C-level", "C level", "C-suite", "Go-To-Market", "Go To Market", "go-to"]
+
+technologies:
+  # ---------------------------------------------------------------- Languages
+  - { name: Python,      category: Languages, aliases: [Python] }
+  - { name: Java,        category: Languages, aliases: [Java] }
+  - { name: JavaScript,  category: Languages, aliases: [JavaScript, JS] , match_case: true }
+  - { name: TypeScript,  category: Languages, aliases: [TypeScript] }
+  - { name: Go,          category: Languages, aliases: [Go, Golang], match_case: true }
+  - { name: C,           category: Languages, aliases: [C], match_case: true }
+  - { name: C++,         category: Languages, aliases: [C++, cpp] }
+  - { name: C#,          category: Languages, aliases: [C#] }
+  - { name: Scala,       category: Languages, aliases: [Scala] }
+  - { name: Kotlin,      category: Languages, aliases: [Kotlin] }
+  - { name: Rust,        category: Languages, aliases: [Rust], match_case: true }
+  - { name: Ruby,        category: Languages, aliases: [Ruby], match_case: true }
+  - { name: PHP,         category: Languages, aliases: [PHP] }
+  - { name: Swift,       category: Languages, aliases: [Swift], match_case: true }
+  - { name: Objective-C, category: Languages, aliases: [Objective-C, ObjC] }
+  - { name: SQL,         category: Languages, aliases: [SQL, T-SQL, PL/SQL] }
+  - { name: Bash,        category: Languages, aliases: [Bash] }
+  - { name: PowerShell,  category: Languages, aliases: [PowerShell] }
+  - { name: Perl,        category: Languages, aliases: [Perl] }
+  - { name: MATLAB,      category: Languages, aliases: [MATLAB] }
+  - { name: Elixir,      category: Languages, aliases: [Elixir] }
+
+  # ---------------------------------------------------------------- Frontend
+  - { name: React,        category: Frontend, aliases: [React, React.js, ReactJS], match_case: true }
+  - { name: React Native, category: Frontend, aliases: [React Native] }
+  - { name: Angular,      category: Frontend, aliases: [Angular, AngularJS], match_case: true }
+  - { name: Vue,          category: Frontend, aliases: [Vue, Vue.js, VueJS] }
+  - { name: Next.js,      category: Frontend, aliases: [Next.js, NextJS] }
+  - { name: Svelte,       category: Frontend, aliases: [Svelte] }
+  - { name: Redux,        category: Frontend, aliases: [Redux] }
+  - { name: HTML,         category: Frontend, aliases: [HTML, HTML5] }
+  - { name: CSS,          category: Frontend, aliases: [CSS, CSS3] }
+  - { name: Tailwind,     category: Frontend, aliases: [Tailwind, TailwindCSS] }
+  - { name: Webpack,      category: Frontend, aliases: [Webpack] }
+  - { name: Flutter,      category: Frontend, aliases: [Flutter], match_case: true }
+
+  # ---------------------------------------------------------------- Backend Frameworks
+  - { name: Spring,        category: Backend Frameworks, aliases: [Spring, Spring Boot, SpringBoot], match_case: true }
+  - { name: Node.js,       category: Backend Frameworks, aliases: [Node.js, NodeJS, Node.JS] }
+  - { name: .NET,          category: Backend Frameworks, aliases: [.NET, .NET Core, ASP.NET, dotnet] }
+  - { name: Django,        category: Backend Frameworks, aliases: [Django] }
+  - { name: Flask,         category: Backend Frameworks, aliases: [Flask], match_case: true }
+  - { name: FastAPI,       category: Backend Frameworks, aliases: [FastAPI] }
+  - { name: Express.js,    category: Backend Frameworks, aliases: [Express.js, ExpressJS] }
+  - { name: Ruby on Rails, category: Backend Frameworks, aliases: [Ruby on Rails, RoR] }
+  - { name: Laravel,       category: Backend Frameworks, aliases: [Laravel] }
+  - { name: Akka,          category: Backend Frameworks, aliases: [Akka] }
+  - { name: Play Framework, category: Backend Frameworks, aliases: [Play Framework] }
+  - { name: gRPC,          category: Backend Frameworks, aliases: [gRPC] }
+  - { name: GraphQL,       category: Backend Frameworks, aliases: [GraphQL] }
+
+  # ---------------------------------------------------------------- Databases
+  - { name: PostgreSQL,    category: Databases, aliases: [PostgreSQL, Postgres] }
+  - { name: MySQL,         category: Databases, aliases: [MySQL] }
+  - { name: MongoDB,       category: Databases, aliases: [MongoDB, Mongo] }
+  - { name: Redis,         category: Databases, aliases: [Redis] }
+  - { name: Elasticsearch, category: Databases, aliases: [Elasticsearch, Elastic Search] }
+  - { name: OpenSearch,    category: Databases, aliases: [OpenSearch] }
+  - { name: Cassandra,     category: Databases, aliases: [Cassandra] }
+  - { name: DynamoDB,      category: Databases, aliases: [DynamoDB] }
+  - { name: Oracle DB,     category: Databases, aliases: [Oracle], match_case: true }
+  - { name: SQL Server,    category: Databases, aliases: [SQL Server, MSSQL, MS SQL] }
+  - { name: ClickHouse,    category: Databases, aliases: [ClickHouse] }
+  - { name: Vertica,       category: Databases, aliases: [Vertica] }
+  - { name: Druid,         category: Databases, aliases: [Druid, Apache Druid], match_case: true }
+  - { name: Couchbase,     category: Databases, aliases: [Couchbase] }
+  - { name: Neo4j,         category: Databases, aliases: [Neo4j] }
+  - { name: Aerospike,     category: Databases, aliases: [Aerospike] }
+  - { name: MariaDB,       category: Databases, aliases: [MariaDB] }
+  - { name: SQLite,        category: Databases, aliases: [SQLite] }
+  - { name: Firebolt,      category: Databases, aliases: [Firebolt] }
+
+  # ---------------------------------------------------------------- Data & Streaming
+  - { name: Kafka,      category: Data & Streaming, aliases: [Kafka] }
+  - { name: Spark,      category: Data & Streaming, aliases: [Spark, Apache Spark, PySpark], match_case: true }
+  - { name: Airflow,    category: Data & Streaming, aliases: [Airflow] }
+  - { name: dbt,        category: Data & Streaming, aliases: [dbt], match_case: true }
+  - { name: Flink,      category: Data & Streaming, aliases: [Flink] }
+  - { name: Databricks, category: Data & Streaming, aliases: [Databricks] }
+  - { name: Snowflake,  category: Data & Streaming, aliases: [Snowflake], match_case: true }
+  - { name: BigQuery,   category: Data & Streaming, aliases: [BigQuery] }
+  - { name: Redshift,   category: Data & Streaming, aliases: [Redshift] }
+  - { name: Hadoop,     category: Data & Streaming, aliases: [Hadoop] }
+  - { name: Hive,       category: Data & Streaming, aliases: [Hive], match_case: true }
+  - { name: Presto,     category: Data & Streaming, aliases: [Presto], match_case: true }
+  - { name: Trino,      category: Data & Streaming, aliases: [Trino] }
+  - { name: Athena,     category: Data & Streaming, aliases: [Athena], match_case: true }
+  - { name: Kinesis,    category: Data & Streaming, aliases: [Kinesis] }
+  - { name: RabbitMQ,   category: Data & Streaming, aliases: [RabbitMQ] }
+  - { name: Iceberg,    category: Data & Streaming, aliases: [Apache Iceberg, Iceberg], match_case: true }
+  - { name: pandas,     category: Data & Streaming, aliases: [pandas] }
+  - { name: NumPy,      category: Data & Streaming, aliases: [NumPy] }
+
+  # ---------------------------------------------------------------- Cloud
+  - { name: AWS,   category: Cloud, aliases: [AWS, Amazon Web Services] }
+  - { name: GCP,   category: Cloud, aliases: [GCP, Google Cloud, Google Cloud Platform] }
+  - { name: Azure, category: Cloud, aliases: [Azure, Microsoft Azure] }
+
+  # ---------------------------------------------------------------- DevOps & Infrastructure
+  - { name: Kubernetes,     category: DevOps & Infrastructure, aliases: [Kubernetes, K8s, EKS, GKE, AKS] }
+  - { name: Docker,         category: DevOps & Infrastructure, aliases: [Docker] }
+  - { name: Terraform,      category: DevOps & Infrastructure, aliases: [Terraform] }
+  - { name: CloudFormation, category: DevOps & Infrastructure, aliases: [CloudFormation] }
+  - { name: Helm,           category: DevOps & Infrastructure, aliases: [Helm], match_case: true }
+  - { name: Ansible,        category: DevOps & Infrastructure, aliases: [Ansible] }
+  - { name: Pulumi,         category: DevOps & Infrastructure, aliases: [Pulumi] }
+  - { name: Jenkins,        category: DevOps & Infrastructure, aliases: [Jenkins] }
+  - { name: GitHub Actions, category: DevOps & Infrastructure, aliases: [GitHub Actions] }
+  - { name: GitLab,         category: DevOps & Infrastructure, aliases: [GitLab, GitLab CI] }
+  - { name: Argo CD,        category: DevOps & Infrastructure, aliases: [Argo CD, ArgoCD, Argo], match_case: true }
+  - { name: Prometheus,     category: DevOps & Infrastructure, aliases: [Prometheus] }
+  - { name: Grafana,        category: DevOps & Infrastructure, aliases: [Grafana] }
+  - { name: Datadog,        category: DevOps & Infrastructure, aliases: [Datadog] }
+  - { name: New Relic,      category: DevOps & Infrastructure, aliases: [New Relic] }
+  - { name: Splunk,         category: DevOps & Infrastructure, aliases: [Splunk] }
+  - { name: ELK,            category: DevOps & Infrastructure, aliases: [ELK] }
+  - { name: OpenTelemetry,  category: DevOps & Infrastructure, aliases: [OpenTelemetry] }
+  - { name: Linux,          category: DevOps & Infrastructure, aliases: [Linux] }
+  - { name: Git,            category: DevOps & Infrastructure, aliases: [Git] }
+  - { name: Nginx,          category: DevOps & Infrastructure, aliases: [Nginx] }
+  - { name: Istio,          category: DevOps & Infrastructure, aliases: [Istio] }
+  - { name: CircleCI,       category: DevOps & Infrastructure, aliases: [CircleCI] }
+
+  # ---------------------------------------------------------------- AI & ML
+  - { name: LLM,          category: AI & ML, aliases: [LLM, LLMs, large language model, large language models] }
+  - { name: RAG,          category: AI & ML, aliases: [RAG], match_case: true }
+  - { name: MCP,          category: AI & ML, aliases: [MCP, Model Context Protocol], match_case: true }
+  - { name: PyTorch,      category: AI & ML, aliases: [PyTorch] }
+  - { name: TensorFlow,   category: AI & ML, aliases: [TensorFlow] }
+  - { name: Keras,        category: AI & ML, aliases: [Keras] }
+  - { name: scikit-learn, category: AI & ML, aliases: [scikit-learn, sklearn] }
+  - { name: XGBoost,      category: AI & ML, aliases: [XGBoost] }
+  - { name: Hugging Face, category: AI & ML, aliases: [Hugging Face, HuggingFace] }
+  - { name: LangChain,    category: AI & ML, aliases: [LangChain] }
+  - { name: LangGraph,    category: AI & ML, aliases: [LangGraph] }
+  - { name: LlamaIndex,   category: AI & ML, aliases: [LlamaIndex] }
+  - { name: OpenAI API,   category: AI & ML, aliases: [OpenAI] }
+  - { name: ChatGPT,      category: AI & ML, aliases: [ChatGPT] }
+  - { name: Claude,       category: AI & ML, aliases: [Claude], match_case: true }
+  - { name: Gemini,       category: AI & ML, aliases: [Gemini], match_case: true }
+  - { name: MLflow,       category: AI & ML, aliases: [MLflow] }
+  - { name: Kubeflow,     category: AI & ML, aliases: [Kubeflow] }
+  - { name: SageMaker,    category: AI & ML, aliases: [SageMaker] }
+  - { name: Bedrock,      category: AI & ML, aliases: [Bedrock, Amazon Bedrock], match_case: true }
+  - { name: Vertex AI,    category: AI & ML, aliases: [Vertex AI, VertexAI] }
+  - { name: Jupyter,      category: AI & ML, aliases: [Jupyter] }
+  - { name: Pinecone,     category: AI & ML, aliases: [Pinecone] }
+  - { name: pgvector,     category: AI & ML, aliases: [pgvector] }
+
+  # ---------------------------------------------------------------- AI Coding Tools
+  - { name: Claude Code,    category: AI Coding Tools, aliases: [Claude Code] }
+  - { name: Cursor,         category: AI Coding Tools, aliases: [Cursor], match_case: true }
+  - { name: GitHub Copilot, category: AI Coding Tools, aliases: [GitHub Copilot, Copilot] }
+  - { name: Windsurf,       category: AI Coding Tools, aliases: [Windsurf], match_case: true }
+  - { name: Codex,          category: AI Coding Tools, aliases: [Codex, OpenAI Codex] }
+
+  # ---------------------------------------------------------------- BI & Analytics
+  - { name: Tableau,   category: BI & Analytics, aliases: [Tableau] }
+  - { name: Looker,    category: BI & Analytics, aliases: [Looker] }
+  - { name: Power BI,  category: BI & Analytics, aliases: [Power BI, PowerBI] }
+  - { name: Excel,     category: BI & Analytics, aliases: [Excel, MS Excel, Microsoft Excel], match_case: true }
+  - { name: Metabase,  category: BI & Analytics, aliases: [Metabase] }
+  - { name: Superset,  category: BI & Analytics, aliases: [Superset, Apache Superset], match_case: true }
+  - { name: Mixpanel,  category: BI & Analytics, aliases: [Mixpanel] }
+  - { name: Amplitude, category: BI & Analytics, aliases: [Amplitude], match_case: true }
+
+  # ---------------------------------------------------------------- Business Systems
+  - { name: Salesforce, category: Business Systems, aliases: [Salesforce, SFDC] }
+  - { name: NetSuite,   category: Business Systems, aliases: [NetSuite] }
+  - { name: SAP,        category: Business Systems, aliases: [SAP], match_case: true }
+  - { name: HubSpot,    category: Business Systems, aliases: [HubSpot] }
+  - { name: Workday,    category: Business Systems, aliases: [Workday], match_case: true }
+  - { name: Zendesk,    category: Business Systems, aliases: [Zendesk] }
+  - { name: Gainsight,  category: Business Systems, aliases: [Gainsight] }
+  - { name: Jira,       category: Business Systems, aliases: [Jira] }
+  - { name: Confluence, category: Business Systems, aliases: [Confluence], match_case: true }
+  - { name: Hilan,      category: Business Systems, aliases: [Hilan] }
+  # Longer name first: "Oracle HCM" is an HR system, not the Oracle database.
+  - { name: Oracle HCM, category: Business Systems, aliases: [Oracle HCM, Oracle Fusion] }
+
+  # ---------------------------------------------------------------- Security Tools
+  - { name: Burp Suite, category: Security Tools, aliases: [Burp Suite, Burp] }
+  - { name: Metasploit, category: Security Tools, aliases: [Metasploit] }
+  - { name: Wireshark,  category: Security Tools, aliases: [Wireshark] }
+  - { name: Nmap,       category: Security Tools, aliases: [Nmap] }
+  - { name: IDA Pro,    category: Security Tools, aliases: [IDA Pro, IDA], match_case: true }
+  - { name: Ghidra,     category: Security Tools, aliases: [Ghidra] }
+  - { name: CrowdStrike, category: Security Tools, aliases: [CrowdStrike] }
+  - { name: Snyk,       category: Security Tools, aliases: [Snyk] }

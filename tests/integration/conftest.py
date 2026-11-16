@@ -56,7 +56,8 @@ def session_factory(test_engine):
         conn.execute(
             text(
                 "TRUNCATE raw.job_payloads, raw.source_fetches, raw.ingestion_runs, "
-                "clean.jobs, clean.companies, clean.locations, clean.etl_state "
+                "clean.job_technologies, clean.jobs, clean.companies, clean.locations, "
+                "clean.technologies, clean.etl_state "
                 "RESTART IDENTITY CASCADE"
             )
         )

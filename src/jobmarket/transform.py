@@ -30,22 +30,25 @@ from collections.abc import Callable
 from dataclasses import dataclass, fields
 from datetime import datetime
 
-from sqlalchemy import exists, select, text
+from sqlalchemy import delete, exists, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, sessionmaker
 
 from jobmarket.db.models import (
     CleanCompany,
+    CleanTechnology,
     EtlState,
     IngestionRun,
     Job,
     JobPayload,
+    JobTechnology,
     Location,
     SourceFetch,
 )
 from jobmarket.processing.locations import City, LocationMatcher
 from jobmarket.processing.parsers import PARSERS, JobRecord
 from jobmarket.processing.roles import RoleClassifier, RolesConfig
+from jobmarket.processing.technologies import TechnologiesConfig, TechnologyExtractor
 
 log = logging.getLogger(__name__)
 
@@ -64,10 +67,19 @@ class TransformCounts:
     rejected: int = 0  # payload could not be parsed (e.g. no title)
     unknown_city: int = 0  # Israeli, but the city is not in locations.yaml
     unclassified_role: int = 0  # no rule in roles.yaml matched the title
+    technology_links: int = 0  # (job, technology) pairs written
 
     def add(self, other: "TransformCounts") -> None:
         for f in fields(self):
             setattr(self, f.name, getattr(self, f.name) + getattr(other, f.name))
+
+
+@dataclass
+class ReferenceIds:
+    """Names -> database ids of the dictionary tables, for one transaction."""
+
+    city_ids: dict[str, int]
+    tech_ids: dict[str, int]
 
 
 class Transformer:
@@ -77,6 +89,7 @@ class Transformer:
         *,
         cities: list[City],
         roles: RolesConfig,
+        technologies: TechnologiesConfig,
         company_names: dict[tuple[str, str], str] | None = None,
         parsers: dict[str, Callable[[dict], JobRecord | None]] | None = None,
     ):
@@ -84,10 +97,13 @@ class Transformer:
         self._cities = cities
         self._matcher = LocationMatcher(cities)
         self._classifier = RoleClassifier(roles)
+        self._technologies = technologies
+        self._extractor = TechnologyExtractor(technologies)
         rules = {
             "etl_version": ETL_VERSION,
             "cities": [c.model_dump() for c in cities],
             "roles": roles.model_dump(),
+            "technologies": technologies.model_dump(),
         }
         self.rules_fingerprint = hashlib.sha256(
             json.dumps(rules, sort_keys=True, ensure_ascii=False).encode()
@@ -104,13 +120,14 @@ class Transformer:
             with self._session_factory.begin() as s:
                 s.execute(
                     text(
-                        "TRUNCATE clean.jobs, clean.companies, clean.locations, clean.etl_state "
+                        "TRUNCATE clean.job_technologies, clean.jobs, clean.companies, "
+                        "clean.locations, clean.technologies, clean.etl_state "
                         "RESTART IDENTITY CASCADE"
                     )
                 )
-                city_ids = self._sync_locations(s)
+                ref = self._sync_reference(s)
                 for run in self._pending_runs(s, after=0):
-                    total.add(self._process_run(s, run, city_ids))
+                    total.add(self._process_run(s, run, ref))
             log.info("rebuild done: %s", total)
             return total
 
@@ -118,7 +135,7 @@ class Transformer:
             state = s.get(EtlState, 1)
             rules_changed = state is not None and state.rules_fingerprint != self.rules_fingerprint
             if not rules_changed:
-                self._sync_locations(s)
+                self._sync_reference(s)
                 last = state.last_run_id if state else 0
                 pending = [r.run_id for r in self._pending_runs(s, after=last)]
         if rules_changed:
@@ -130,16 +147,15 @@ class Transformer:
         # and the next transform continues from the failed run.
         for run_id in pending:
             with self._session_factory.begin() as s:
-                city_ids = {loc.city: loc.location_id for loc in s.scalars(select(Location))}
                 run = s.get_one(IngestionRun, run_id)
-                total.add(self._process_run(s, run, city_ids))
+                total.add(self._process_run(s, run, self._load_reference(s)))
         log.info("transform done: %s", total)
         return total
 
     # ---------------------------------------------------------------- steps
 
-    def _sync_locations(self, s: Session) -> dict[str, int]:
-        """Insert / update the cities from locations.yaml. Returns city -> location_id."""
+    def _sync_reference(self, s: Session) -> ReferenceIds:
+        """Insert / update cities and technologies from the YAML files."""
         for c in self._cities:
             stmt = insert(Location).values(city=c.city, region=c.region)
             s.execute(
@@ -147,7 +163,21 @@ class Transformer:
                     index_elements=[Location.city], set_={"region": stmt.excluded.region}
                 )
             )
-        return {loc.city: loc.location_id for loc in s.scalars(select(Location))}
+        for tech in self._technologies.technologies:
+            stmt = insert(CleanTechnology).values(name=tech.name, category=tech.category)
+            s.execute(
+                stmt.on_conflict_do_update(
+                    index_elements=[CleanTechnology.name],
+                    set_={"category": stmt.excluded.category},
+                )
+            )
+        return self._load_reference(s)
+
+    def _load_reference(self, s: Session) -> ReferenceIds:
+        return ReferenceIds(
+            city_ids={loc.city: loc.location_id for loc in s.scalars(select(Location))},
+            tech_ids={t.name: t.technology_id for t in s.scalars(select(CleanTechnology))},
+        )
 
     def _pending_runs(self, s: Session, *, after: int) -> list[IngestionRun]:
         # Only finished runs. A run that never finished (the collector crashed) is skipped:
@@ -161,7 +191,7 @@ class Transformer:
         )
 
     def _process_run(
-        self, s: Session, run: IngestionRun, city_ids: dict[str, int]
+        self, s: Session, run: IngestionRun, ref: ReferenceIds
     ) -> TransformCounts:
         counts = TransformCounts(runs=1)
         fetches = s.scalars(
@@ -170,7 +200,7 @@ class Transformer:
             .order_by(SourceFetch.fetch_id)
         )
         for fetch in fetches:
-            self._process_fetch(s, fetch, run.started_at, city_ids, counts)
+            self._process_fetch(s, fetch, run.started_at, ref, counts)
 
         state = s.get(EtlState, 1)
         if state is None:
@@ -187,7 +217,7 @@ class Transformer:
         s: Session,
         fetch: SourceFetch,
         t: datetime,
-        city_ids: dict[str, int],
+        ref: ReferenceIds,
         counts: TransformCounts,
     ) -> None:
         parse = self._parsers.get(fetch.source)
@@ -224,7 +254,7 @@ class Transformer:
                     self._mark_seen(job, t, counts)
                 continue
             if not self._matcher.is_israel(record.location_raw):
-                if job is not None:  # moved out of Israel
+                if job is not None:  # moved out of Israel (its technology links go with it)
                     s.delete(job)
                     del jobs[ext_id]
                     counts.removed += 1
@@ -250,7 +280,7 @@ class Transformer:
                 counts.updated += 1
             job.title = record.title
             job.location_raw = record.location_raw
-            job.location_id = city_ids[city.city] if city else None
+            job.location_id = ref.city_ids[city.city] if city else None
             job.department = record.department
             job.description_text = record.description_text
             job.url = record.url
@@ -264,6 +294,7 @@ class Transformer:
             job.employment_type = role.employment_type
             job.content_hash = payload.content_hash
             job.content_updated_at = t
+            self._set_technologies(s, job, record, ref, counts)
 
         # 2. Jobs seen again without changes. Jobs not in clean are outside Israel: ignored.
         for ext_id in seen - handled:
@@ -277,6 +308,20 @@ class Transformer:
                 job.is_active = False
                 job.closed_at = t
                 counts.closed += 1
+
+    def _set_technologies(
+        self, s: Session, job: Job, record: JobRecord, ref: ReferenceIds, counts: TransformCounts
+    ) -> None:
+        """Replace the job's technology links with the ones in its current title + description."""
+        s.flush()  # a new job gets its job_id here
+        s.execute(delete(JobTechnology).where(JobTechnology.job_id == job.job_id))
+        names = self._extractor.extract(f"{record.title}\n{record.description_text or ''}")
+        if names:
+            s.execute(
+                insert(JobTechnology),
+                [{"job_id": job.job_id, "technology_id": ref.tech_ids[n]} for n in sorted(names)],
+            )
+            counts.technology_links += len(names)
 
     def _mark_seen(self, job: Job, t: datetime, counts: TransformCounts) -> None:
         job.last_seen_at = t

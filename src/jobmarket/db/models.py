@@ -199,6 +199,39 @@ class Job(Base):
     content_updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class CleanTechnology(Base):
+    """A named technology, with its family (category). Loaded from config/technologies.yaml."""
+
+    __tablename__ = "technologies"
+    __table_args__ = {"schema": "clean"}
+
+    technology_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(100), unique=True)
+    category: Mapped[str] = mapped_column(String(50))
+
+
+class JobTechnology(Base):
+    """Link table (many-to-many): one row per (job, technology mentioned in that job).
+
+    A job mentions many technologies, and a technology is mentioned by many jobs,
+    so neither table can hold the other's id in a single column.
+    """
+
+    __tablename__ = "job_technologies"
+    __table_args__ = (
+        Index("ix_job_technologies_technology", "technology_id"),
+        {"schema": "clean"},
+    )
+
+    # Deleting a job deletes its links (ON DELETE CASCADE).
+    job_id: Mapped[int] = mapped_column(
+        ForeignKey("clean.jobs.job_id", ondelete="CASCADE"), primary_key=True
+    )
+    technology_id: Mapped[int] = mapped_column(
+        ForeignKey("clean.technologies.technology_id"), primary_key=True
+    )
+
+
 class EtlState(Base):
     """Single row: the last collection run the ETL has processed (D-14)."""
 

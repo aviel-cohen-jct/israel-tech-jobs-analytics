@@ -5,14 +5,23 @@ then the Transformer is run and the clean layer is checked.
 """
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from jobmarket.companies import Company
 from jobmarket.connectors.base import FetchError
-from jobmarket.db.models import CleanCompany, EtlState, IngestionRun, Job, Location
+from jobmarket.db.models import (
+    CleanCompany,
+    CleanTechnology,
+    EtlState,
+    IngestionRun,
+    Job,
+    JobTechnology,
+    Location,
+)
 from jobmarket.ingestion import Collector
 from jobmarket.processing.locations import City
 from jobmarket.processing.roles import load_roles
+from jobmarket.processing.technologies import load_technologies
 from jobmarket.transform import Transformer
 
 pytestmark = pytest.mark.integration
@@ -50,6 +59,7 @@ def transformer(session_factory):
         session_factory,
         cities=CITIES,
         roles=load_roles(),  # the real config/roles.yaml
+        technologies=load_technologies(),  # the real config/technologies.yaml
         company_names={("greenhouse", "acme"): "Acme Ltd"},
     )
 
@@ -246,14 +256,18 @@ def test_rule_change_triggers_automatic_rebuild(collector, fake, session_factory
     collector.run([company("acme")])
     collector.run([company("acme")])
     roles = load_roles()
-    before = Transformer(session_factory, cities=CITIES, roles=roles)
+    before = Transformer(
+        session_factory, cities=CITIES, roles=roles, technologies=load_technologies()
+    )
     before.run()
     assert jobs_by_id(session_factory)["1"].role_category == "Other"
 
     # Someone adds "wrangler" to the AI rule in roles.yaml.
     ai_rule = next(r for r in roles.role_categories.rules if r.name == "Data Science & AI")
     ai_rule.keywords.append("wrangler")
-    after = Transformer(session_factory, cities=CITIES, roles=roles)
+    after = Transformer(
+        session_factory, cities=CITIES, roles=roles, technologies=load_technologies()
+    )
     assert after.rules_fingerprint != before.rules_fingerprint
 
     counts = after.run()  # no new collection run, but the rules changed
@@ -263,3 +277,62 @@ def test_rule_change_triggers_automatic_rebuild(collector, fake, session_factory
     with session_factory() as s:
         assert s.get_one(EtlState, 1).rules_fingerprint == after.rules_fingerprint
     assert after.run().runs == 0  # and the next transform is back to normal
+
+
+def job_techs(session_factory) -> dict[str, set[str]]:
+    """external_id -> names of the technologies linked to that job."""
+    with session_factory() as s:
+        rows = s.execute(
+            select(Job.external_id, CleanTechnology.name)
+            .join(JobTechnology, JobTechnology.job_id == Job.job_id)
+            .join(CleanTechnology, CleanTechnology.technology_id == JobTechnology.technology_id)
+        )
+        result: dict[str, set[str]] = {}
+        for ext_id, name in rows:
+            result.setdefault(ext_id, set()).add(name)
+        return result
+
+
+def with_text(id_: int, text: str, **kwargs) -> dict:
+    return job(id_, **kwargs) | {"content": f"&lt;p&gt;{text}&lt;/p&gt;"}
+
+
+def test_technologies_are_linked_and_replaced_when_content_changes(
+    collector, fake, transformer, session_factory
+):
+    fake.jobs["acme"] = [
+        with_text(1, "We use Python, Kafka and AWS"),
+        with_text(2, "Excellent communication skills"),
+    ]
+    collector.run([company("acme")])
+    transformer.run()
+    assert job_techs(session_factory) == {"1": {"Python", "Kafka", "AWS"}}
+
+    fake.jobs["acme"] = [with_text(1, "We moved to Go and GCP"), with_text(2, "Excel (must)")]
+    collector.run([company("acme")])
+    counts = transformer.run()
+
+    assert job_techs(session_factory) == {"1": {"Go", "GCP"}, "2": {"Excel"}}
+    assert counts.technology_links == 3
+    with session_factory() as s:
+        category = s.scalar(select(CleanTechnology.category).where(CleanTechnology.name == "GCP"))
+        assert category == "Cloud"
+
+
+def test_technologies_in_the_title_count(collector, fake, transformer, session_factory):
+    fake.jobs["acme"] = [with_text(1, "Join us", title="Senior Backend Engineer (Python)")]
+    collector.run([company("acme")])
+    transformer.run()
+    assert job_techs(session_factory) == {"1": {"Python"}}
+
+
+def test_links_are_removed_with_the_job(collector, fake, transformer, session_factory):
+    fake.jobs["acme"] = [with_text(1, "Python")]
+    collector.run([company("acme")])
+    fake.jobs["acme"] = [with_text(1, "Python", location="Berlin")]  # moved out of Israel
+    collector.run([company("acme")])
+    transformer.run()
+
+    assert job_techs(session_factory) == {}
+    with session_factory() as s:
+        assert s.scalar(select(func.count()).select_from(JobTechnology)) == 0
