@@ -47,6 +47,12 @@ def classifier():
         ("VP Data", "Data Engineering", True),
         ("Head of Supply Chain, easyplant", "Operations & Admin", False),
         ("Hardware Validation & Automation Student", "QA & Automation", True),
+        # Added after the Phase 4b (Ashby) companies:
+        ("Data Warehouse Tech Lead", "Data Engineering", True),
+        ("Compliance Manager", "Legal", False),
+        ("Product Economy Manager", "Product", False),
+        ("Market Researcher", "Marketing", False),
+        ("Team Lead R&D, Monetization", "Software Engineering", True),  # not Product
         ("General Application (Israel)", "Other", False),
     ],
 )

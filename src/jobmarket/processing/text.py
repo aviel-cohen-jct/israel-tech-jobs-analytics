@@ -51,6 +51,15 @@ def html_to_text(value: str | None) -> str | None:
     return text or None
 
 
+def clean_multiline(value: str | None) -> str | None:
+    """Plain text with paragraphs: tidy every line, drop empty lines. Empty -> None."""
+    if not value:
+        return None
+    lines = (" ".join(line.split()) for line in value.splitlines())
+    text = "\n".join(line for line in lines if line)
+    return text or None
+
+
 def normalize_for_matching(text: str) -> str:
     """Lowercase; "-" "–" "/" "," "(" ")" etc. become spaces; one apostrophe style; single spaces.
 

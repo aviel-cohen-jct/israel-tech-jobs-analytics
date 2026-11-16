@@ -1,8 +1,9 @@
 # Companies to collect from. Each entry was verified manually against the ATS endpoint.
 # israel_jobs_at_verification is a rough snapshot for reference only, not used by code.
 #
-# ats: greenhouse | comeet | lever
-# Greenhouse endpoint: https://boards-api.greenhouse.io/v1/boards/{board_token}/jobs?content=true
+# ats: greenhouse | ashby | lever   (Comeet was removed: its API needs a company token, SRS D-18)
+# Greenhouse: board_token -> https://boards-api.greenhouse.io/v1/boards/{board_token}/jobs
+# Ashby:      board       -> https://api.ashbyhq.com/posting-api/job-board/{board}
 
 verified_on: 2026-11-08
 
@@ -36,3 +37,11 @@ companies:
   - { name: Salt Security,     ats: greenhouse, board_token: saltsecurity,     israel_jobs_at_verification: 1,  enabled: true }
   - { name: Island,            ats: greenhouse, board_token: island,           israel_jobs_at_verification: 1,  enabled: true }
   - { name: Augury,            ats: greenhouse, board_token: augury,           israel_jobs_at_verification: 1,  enabled: true }
+
+  # Ashby, added 2026-11-16 (Phase 4b).
+  - { name: Lemonade,   ats: ashby, board: lemonade,   israel_jobs_at_verification: 21, enabled: true }
+  - { name: Moon Active, ats: ashby, board: moonactive, israel_jobs_at_verification: 19, enabled: true }
+  - { name: Semperis,   ats: ashby, board: semperis,   israel_jobs_at_verification: 5,  enabled: true }
+  - { name: HoneyBook,  ats: ashby, board: honeybook,  israel_jobs_at_verification: 4,  enabled: true }
+  - { name: Finout,     ats: ashby, board: finout,     israel_jobs_at_verification: 3,  enabled: true }
+  - { name: Redis,      ats: ashby, board: redis,      israel_jobs_at_verification: 1,  enabled: true }

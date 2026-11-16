@@ -13,9 +13,9 @@
 | | |
 |---|---|
 | **שלב נוכחי** | שלב 3: עיבוד ושכבה נקייה. 3א ✅, 3ב ✅, 3ג ✅. **שלב 3 הושלם ואומת בענן** |
-| **מה עובד** | **איסוף יומי אוטומטי בענן:** GitHub Actions אוסף פעמיים ביום, ב-04:17 וב-16:17 UTC, מ-27 חברות, כ-1,170 משרות, ושומר ב-Neon. בדיקות אוטומטיות רצות בכל העלאה. 137 בדיקות עוברות. **חדש:** `jobmarket transform` בונה את השכבה הנקייה, `clean`, ורץ בענן מיד אחרי האיסוף |
+| **מה עובד** | **איסוף יומי אוטומטי בענן:** GitHub Actions אוסף פעמיים ביום, ב-04:17 וב-16:17 UTC, מ-33 חברות (Greenhouse ו-Ashby), כ-1,300 משרות, ושומר ב-Neon. בדיקות אוטומטיות רצות בכל העלאה. 156 בדיקות עוברות. **חדש:** `jobmarket transform` בונה את השכבה הנקייה, `clean`, ורץ בענן מיד אחרי האיסוף |
 | **לבדוק** | שהריצות המתוזמנות רצות, פעמיים ביום. GitHub מאחר באופן קבוע: ה-04:17 רץ בפועל בסביבות 12:00 UTC, וה-16:17 בסביבות 21:30. זה תקין |
-| **הצעד הבא** | שלב 4ב: מחבר ל-Ashby. אחריו 4ג: מחבר ל-Lever |
+| **הצעד הבא** | לוודא בענן ש-Ashby עובדת. אחר כך 4ג: מחבר ל-Lever |
 
 ---
 
@@ -83,7 +83,9 @@ israel-tech-jobs-analytics/ # (local folder is named data-intelligence-project)
 │   ├── companies.py        #   Loads + validates config/companies.yaml
 │   ├── connectors/         #   One connector per ATS
 │   │   ├── base.py         #     Common interface all connectors implement
-│   │   └── greenhouse.py   #     Greenhouse API: fetch, retry, errors
+│   │   ├── http.py         #     Shared base for JSON APIs: request, retries, errors
+│   │   ├── greenhouse.py   #     Greenhouse: URL + where the jobs are in the answer
+│   │   └── ashby.py        #     Ashby: same, and skips unlisted jobs
 │   ├── ingestion.py        #   The collector: fetch every company -> raw layer
 │   ├── transform.py        #   The ETL: raw layer -> clean layer (lifecycle, rebuild)
 │   ├── processing/         #   Cleaning helpers used by the ETL
@@ -436,6 +438,21 @@ FROM raw.ingestion_runs ORDER BY run_id DESC;
 **בדיקה במחשב המקומי:** 51 משרות חדשות בישראל, בדיוק כמו במחקר. 50 בתל אביב, אחת בחיפה.
 
 **פער שהתגלה בסיווג:** 8 מהכותרות החדשות לא התאימו לאף כלל, למשל `Search User Acquisition Manager`, `VP Data` ו-`Head of Supply Chain`. נוספו מילות מפתח ל-`roles.yaml`, והשחזור האוטומטי (D-16) סיווג מחדש את כל ההיסטוריה. נשארה ב-`Other` רק `General Application`, שהיא לא משרה אמיתית. לא נוספה המילה `growth` לבדה, כי אז `Growth Engineer` היה מסווג כ-Marketing.
+
+
+### 2026-11-16: שלב 4ב, מחבר ל-Ashby ✅ (במחשב המקומי)
+
+**מה זה Ashby:** מערכת גיוס אמריקאית מ-2018, פופולרית אצל סטארטאפים. ה-API של לוח המשרות ציבורי, בלי מפתח.
+
+**מה נבנה:**
+- **`connectors/http.py`, מחבר-בסיס משותף.** הניסיונות החוזרים וטיפול השגיאות עברו מהמחבר של Greenhouse לכאן, במקום להעתיק אותם. Greenhouse התקצר מ-80 שורות ל-25.
+- **`connectors/ashby.py`:** הכתובת, איפה המשרות בתשובה, ו**דילוג על משרות עם `isListed = false`**. החברה לא פרסמה אותן ברבים, אז אנחנו לא אוספים אותן (D-18).
+- **`parse_ashby`:** הופך משרה של Ashby ל-`JobRecord`. המיקום מורכב מהטקסט החופשי ומהכתובת המסודרת: `TLV` הופך ל-`TLV (Tel Aviv, Israel)`.
+- **מיקומים משניים:** ב-Ashby, משרה יכולה להופיע בכמה ערים שבהן אפשר לעשות את אותה עבודה. אם **אחת** מהן בישראל, המשרה נחשבת ישראלית, והעיר שנשמרת היא הישראלית. היום אין אף משרה כזו, אבל הכלל מוכן.
+- **6 חברות:** Lemonade, Moon Active, Semperis, HoneyBook, Finout ו-Redis. בקובץ החברות, ל-Ashby יש שדה `board` במקום `board_token`.
+- **19 בדיקות חדשות,** ובסך הכול 156. כולל קובץ דוגמה עם 2 משרות אמיתיות, ובדיקת ETL שמערבבת Greenhouse ו-Ashby באותה ריצה.
+
+**תוצאות במחשב המקומי:** 54 משרות חדשות בישראל. 5 כותרות חשפו פערים בסיווג, למשל `Product Economy Manager` של Moon Active ו-`Compliance Manager`, ונוספו מילות מפתח.
 
 ---
 

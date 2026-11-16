@@ -22,7 +22,7 @@ role_categories:
     # ---- Non-tech roles whose titles often contain tech words: checked first ----
     - name: Legal
       is_tech: false
-      keywords: [counsel, legal, lawyer, attorney, paralegal]
+      keywords: [counsel, legal, lawyer, attorney, paralegal, compliance]
     - name: Design
       is_tech: false
       keywords: [designer, product design, ux, ui ux, writer]
@@ -30,7 +30,7 @@ role_categories:
       is_tech: false
       keywords: [product manager, product management, product owner, product lead, product associate,
                  director of product, head of product, vp product, vp of product,
-                 product group, program manager, project manager]
+                 product group, product economy, product monetization, program manager, project manager]
     - name: Finance
       is_tech: false
       keywords: [finance, financial, fp&a, controller, bookkeeper, accountant, accounting, accounts payable,
@@ -43,7 +43,7 @@ role_categories:
     - name: Marketing
       is_tech: false
       keywords: [marketing, brand, communications, pr manager, seo, content manager, ad operation, ad operations,
-                 user acquisition, growth lead, growth manager]
+                 user acquisition, growth lead, growth manager, market research, market researcher]
     - name: Sales & Customer Success
       is_tech: false
       keywords: [sales, account executive, account manager, business development, bdr, sdr,
@@ -69,7 +69,7 @@ role_categories:
       is_tech: true
       keywords: [data engineer, data engineering, big data engineer, bi engineer, bi developer, data platform,
                  etl, analytics engineer, data infrastructure, data team, director of data, head of data,
-                 vp data, vp of data]
+                 vp data, vp of data, data warehouse]
     - name: Security
       is_tech: true
       keywords: [security, cyber, threat, malware, pentest, penetration, incident response, incident responder,

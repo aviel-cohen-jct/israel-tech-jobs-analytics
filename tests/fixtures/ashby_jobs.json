@@ -1,0 +1,75 @@
+{
+  "apiVersion": "1",
+  "_note": "Trimmed real response (Lemonade, Semperis), saved 2026-11-16. Descriptions shortened.",
+  "jobs": [
+    {
+      "id": "9a6153da-639d-413e-b9bf-68ebf5f8c269",
+      "title": "Senior Backend Engineer",
+      "department": "Engineering",
+      "team": "Engineering",
+      "employmentType": "FullTime",
+      "location": "TLV",
+      "secondaryLocations": [],
+      "publishedAt": "2025-02-04T08:47:42.681+00:00",
+      "isListed": true,
+      "isRemote": null,
+      "workplaceType": null,
+      "address": {
+        "postalAddress": {
+          "addressRegion": "Israel",
+          "addressCountry": "Israel",
+          "addressLocality": "Tel Aviv"
+        }
+      },
+      "jobUrl": "https://jobs.ashbyhq.com/Lemonade/9a6153da-639d-413e-b9bf-68ebf5f8c269",
+      "applyUrl": "https://jobs.ashbyhq.com/Lemonade/9a6153da-639d-413e-b9bf-68ebf5f8c269/application",
+      "descriptionHtml": "<p style=\"min-height:1.5em\">We’re looking for a senior-level backend engineer to join our growing Engineering team in TLV.</p><p style=\"min-height:1.5em\">This role will require you to bring features to the finish line while collaborating closely with other developers, as well as with the Product, QA, Data, and Machine Learning  teams—all with the goal of delivering a seamless, joyful experience for our customers.</p><p style=\"min-height:1.5em\">We believe three things matter for every role at Lemonade: <em>drive</em> to push through challenges, <em>efficiency</em> that keeps standards high while moving fast, and <em>adaptability</em> that lets you pivot with data and AI insights. These aren't",
+      "descriptionPlain": "We’re looking for a senior-level backend engineer to join our growing Engineering team in TLV.\n\nThis role will require you to bring features to the finish line while collaborating closely with other developers, as well as with the Product, QA, Data, and Machine Learning  teams—all with the goal of delivering a seamless, joyful experience for our customers.\n\nWe believe three things matter for every role at Lemonade: drive to push through challenges, efficiency that keeps standards high while movi"
+    },
+    {
+      "id": "7ed898cd-4ae6-49f6-85de-c93c95b10517",
+      "title": "Customer Success Manager",
+      "department": "Customer Success",
+      "team": "Customer Success",
+      "employmentType": "FullTime",
+      "location": "Austin",
+      "secondaryLocations": [
+        {
+          "location": "Dallas, TX",
+          "address": {
+            "postalAddress": {
+              "addressRegion": "Texas",
+              "addressCountry": "USA",
+              "addressLocality": "Addison"
+            }
+          }
+        },
+        {
+          "location": "Hoboken, NJ",
+          "address": {
+            "postalAddress": {
+              "addressRegion": "New Jersey",
+              "addressCountry": "USA",
+              "addressLocality": "Hoboken "
+            }
+          }
+        }
+      ],
+      "publishedAt": "2026-11-06T18:28:36.850+00:00",
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Hybrid",
+      "address": {
+        "postalAddress": {
+          "addressRegion": "Texas",
+          "addressCountry": "United States",
+          "addressLocality": "Austin"
+        }
+      },
+      "jobUrl": "https://jobs.ashbyhq.com/semperis/7ed898cd-4ae6-49f6-85de-c93c95b10517",
+      "applyUrl": "https://jobs.ashbyhq.com/semperis/7ed898cd-4ae6-49f6-85de-c93c95b10517/application",
+      "descriptionHtml": "<p style=\"min-height:1.5em\"><strong>At Semperis, our mission is to be a Force for Good. Starting with being a great place to work. </strong>We believe that when people feel valued, supported, and empowered, they do their best work. That’s why we focus on creating an employee experience rooted in purpose, growth, and balance. Semperis has been recognized as one of America’s Fastest-Growing Cybersecurity Companies by the Inc. 5000, a DUNS 100 Top Startup to Work For, and a multi-year Inc. Best Workplace awardee.</p><p style=\"min-height:1.5em\"></p><p style=\"min-height:1.5em\">Semperis is looking for a passionate and results-driven <strong>Customer Success Manager </strong>to join our Americas te",
+      "descriptionPlain": "At Semperis, our mission is to be a Force for Good. Starting with being a great place to work. We believe that when people feel valued, supported, and empowered, they do their best work. That’s why we focus on creating an employee experience rooted in purpose, growth, and balance. Semperis has been recognized as one of America’s Fastest-Growing Cybersecurity Companies by the Inc. 5000, a DUNS 100 Top Startup to Work For, and a multi-year Inc. Best Workplace awardee.\n\n\n\nSemperis is looking for a "
+    }
+  ]
+}

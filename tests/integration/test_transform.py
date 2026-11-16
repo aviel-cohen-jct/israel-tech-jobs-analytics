@@ -336,3 +336,58 @@ def test_links_are_removed_with_the_job(collector, fake, transformer, session_fa
     assert job_techs(session_factory) == {}
     with session_factory() as s:
         assert s.scalar(select(func.count()).select_from(JobTechnology)) == 0
+
+
+def test_jobs_from_two_sources_live_side_by_side(session_factory, transformer):
+    """A Greenhouse company and an Ashby company in the same run; each gets its own parser."""
+    from jobmarket.connectors.base import Connector, FetchResult
+
+    class FakeAshby(Connector):
+        source = "ashby"
+
+        def fetch_jobs(self, company):
+            return FetchResult(
+                http_status=200,
+                jobs=[
+                    {
+                        "id": "a-1",
+                        "title": "Senior Data Engineer",
+                        "location": "TLV",
+                        "address": {"postalAddress": {"addressCountry": "Israel"}},
+                        "descriptionPlain": "We use Spark and Snowflake",
+                        "jobUrl": "https://jobs.ashbyhq.com/acme/a-1",
+                        "isListed": True,
+                    }
+                ],
+            )
+
+        def external_id(self, job):
+            return job["id"]
+
+    class FakeGreenhouse(Connector):
+        source = "greenhouse"
+
+        def fetch_jobs(self, company):
+            return FetchResult(http_status=200, jobs=[job(1)])
+
+        def external_id(self, job):
+            return str(job["id"])
+
+    Collector(
+        session_factory,
+        {"greenhouse": FakeGreenhouse(), "ashby": FakeAshby()},
+        request_delay_seconds=0,
+    ).run([company("acme"), Company(name="Lemon", ats="ashby", board="lemon")])
+    transformer.run()
+
+    with session_factory() as s:
+        rows = s.execute(
+            select(CleanCompany.source, Job.title, Job.role_category, Job.location_raw)
+            .join(CleanCompany, CleanCompany.company_id == Job.company_id)
+            .order_by(CleanCompany.source)
+        ).all()
+    assert rows == [
+        ("ashby", "Senior Data Engineer", "Data Engineering", "TLV (Israel)"),
+        ("greenhouse", "Backend Engineer", "Backend", "Tel Aviv"),
+    ]
+    assert job_techs(session_factory)["a-1"] == {"Spark", "Snowflake"}

@@ -14,23 +14,26 @@ class Company(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     name: str
-    ats: Literal["greenhouse", "comeet", "lever"]
+    # Only ATSs with a public job-board API (SRS D-01, D-18). Comeet was removed.
+    ats: Literal["greenhouse", "ashby", "lever"]
     enabled: bool = True
-    board_token: str | None = None  # greenhouse
+    board_token: str | None = None  # greenhouse: boards-api.greenhouse.io/v1/boards/{board_token}
+    board: str | None = None  # ashby: job board name; lever: site name
 
     @model_validator(mode="after")
     def _check_identifiers(self) -> "Company":
         if self.ats == "greenhouse" and not self.board_token:
             raise ValueError(f"{self.name}: greenhouse companies need a board_token")
+        if self.ats in ("ashby", "lever") and not self.board:
+            raise ValueError(f"{self.name}: {self.ats} companies need a board")
         return self
 
     @property
     def key(self) -> str:
         """Identifier of the company inside its ATS. Stored as company_key in the raw layer."""
-        if self.ats == "greenhouse":
-            assert self.board_token is not None
-            return self.board_token
-        raise NotImplementedError(f"ATS '{self.ats}' is not supported yet")
+        key = self.board_token if self.ats == "greenhouse" else self.board
+        assert key is not None  # guaranteed by _check_identifiers
+        return key
 
 
 class CompaniesFile(BaseModel):
