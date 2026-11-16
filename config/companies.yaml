@@ -25,3 +25,14 @@ companies:
   - { name: BigID,             ats: greenhouse, board_token: bigid,            israel_jobs_at_verification: 3,  enabled: true }
   - { name: Nanit,             ats: greenhouse, board_token: nanit,            israel_jobs_at_verification: 2,  enabled: true }
   - { name: Torq,              ats: greenhouse, board_token: torq,             israel_jobs_at_verification: 1,  enabled: true }
+
+  # Added 2026-11-16 (Phase 4a): found by probing ~110 Israeli company names and by web search.
+  - { name: Connecteam,        ats: greenhouse, board_token: connecteam,       israel_jobs_at_verification: 19, enabled: true }
+  - { name: Unframe,           ats: greenhouse, board_token: unframe,          israel_jobs_at_verification: 11, enabled: true }
+  - { name: Mixtiles,          ats: greenhouse, board_token: mixtiles,         israel_jobs_at_verification: 8,  enabled: true }
+  - { name: Apiiro,            ats: greenhouse, board_token: apiiro,           israel_jobs_at_verification: 4,  enabled: true }
+  - { name: Neo Security,      ats: greenhouse, board_token: neosecurityinc,   israel_jobs_at_verification: 4,  enabled: true }
+  - { name: Duda,              ats: greenhouse, board_token: duda,             israel_jobs_at_verification: 2,  enabled: true }
+  - { name: Salt Security,     ats: greenhouse, board_token: saltsecurity,     israel_jobs_at_verification: 1,  enabled: true }
+  - { name: Island,            ats: greenhouse, board_token: island,           israel_jobs_at_verification: 1,  enabled: true }
+  - { name: Augury,            ats: greenhouse, board_token: augury,           israel_jobs_at_verification: 1,  enabled: true }

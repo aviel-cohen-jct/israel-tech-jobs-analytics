@@ -40,6 +40,13 @@ def classifier():
         ("Senior FP&A Analyst", "Finance", False),
         ("Senior Talent Acquisition Partner", "HR & Recruiting", False),
         ("Office Admin", "Operations & Admin", False),
+        # Added after the Phase 4a companies (2026-11-16):
+        ("Search User Acquisition Manager", "Marketing", False),
+        ("Growth Lead", "Marketing", False),
+        ("Product Group Lead", "Product", False),
+        ("VP Data", "Data Engineering", True),
+        ("Head of Supply Chain, easyplant", "Operations & Admin", False),
+        ("Hardware Validation & Automation Student", "QA & Automation", True),
         ("General Application (Israel)", "Other", False),
     ],
 )

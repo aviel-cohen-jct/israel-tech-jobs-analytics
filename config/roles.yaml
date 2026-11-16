@@ -30,7 +30,7 @@ role_categories:
       is_tech: false
       keywords: [product manager, product management, product owner, product lead, product associate,
                  director of product, head of product, vp product, vp of product,
-                 program manager, project manager]
+                 product group, program manager, project manager]
     - name: Finance
       is_tech: false
       keywords: [finance, financial, fp&a, controller, bookkeeper, accountant, accounting, accounts payable,
@@ -42,13 +42,15 @@ role_categories:
                  organizational development, employee experience, hrbp]
     - name: Marketing
       is_tech: false
-      keywords: [marketing, brand, communications, pr manager, seo, content manager, ad operation, ad operations]
+      keywords: [marketing, brand, communications, pr manager, seo, content manager, ad operation, ad operations,
+                 user acquisition, growth lead, growth manager]
     - name: Sales & Customer Success
       is_tech: false
       keywords: [sales, account executive, account manager, business development, bdr, sdr,
                  customer success, technical success, solution engineer, solutions engineer, pre sales, presales,
                  renewal, renewals, partnership, partnerships, partner manager, partner delivery,
-                 revenue operations, revenue enablement, support engineer, support enablement, customer support]
+                 revenue operations, revenue enablement, support engineer, support enablement, customer support,
+                 onboarding manager, onboarding specialist]
 
     # ---- Tech roles: specific first ----
     - name: Full Stack
@@ -66,7 +68,8 @@ role_categories:
     - name: Data Engineering
       is_tech: true
       keywords: [data engineer, data engineering, big data engineer, bi engineer, bi developer, data platform,
-                 etl, analytics engineer, data infrastructure, data team, director of data, head of data]
+                 etl, analytics engineer, data infrastructure, data team, director of data, head of data,
+                 vp data, vp of data]
     - name: Security
       is_tech: true
       keywords: [security, cyber, threat, malware, pentest, penetration, incident response, incident responder,
@@ -88,12 +91,13 @@ role_categories:
                  cloud engineer, infrastructure engineer, production engineer]
     - name: QA & Automation
       is_tech: true
-      keywords: [qa, quality, automation engineer, test, tester, sdet, verification]
+      keywords: [qa, quality, automation engineer, test, tester, sdet, verification, validation]
 
     # ---- Non-tech operations: after tech, so "IT Infrastructure Operations" stays IT ----
     - name: Operations & Admin
       is_tech: false
-      keywords: [operations, office admin, office manager, admin, administrative, travel, procurement, sourcing, facilities, strategy]
+      keywords: [operations, office admin, office manager, admin, administrative, travel, procurement, sourcing, facilities, strategy,
+                 bizops, business operations, supply chain, logistics]
 
     # ---- Generic engineering: LAST, catches what no specific rule caught ----
     - name: Software Engineering
