@@ -4,6 +4,7 @@
     uv run jobmarket collect --only wizinc   # just one company (by its key)
     uv run jobmarket transform               # raw -> clean, only runs not processed yet
     uv run jobmarket transform --rebuild     # wipe clean and rebuild it from all raw history
+    uv run jobmarket api                     # REST API; Swagger at http://127.0.0.1:8000/docs
 
 The same command runs locally and in GitHub Actions; only DATABASE_URL differs.
 """
@@ -74,6 +75,15 @@ def _transform(args: argparse.Namespace) -> int:
     return 0
 
 
+def _api(args: argparse.Namespace) -> int:
+    import uvicorn  # only needed here
+
+    from jobmarket.api import create_app
+
+    uvicorn.run(create_app(), host=args.host, port=args.port)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="jobmarket")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -92,6 +102,11 @@ def main(argv: list[str] | None = None) -> int:
     transform.add_argument("--roles", type=Path, default=DEFAULT_ROLES_FILE)
     transform.add_argument("--technologies", type=Path, default=DEFAULT_TECHNOLOGIES_FILE)
     transform.set_defaults(func=_transform)
+
+    api = sub.add_parser("api", help="run the REST API (Swagger at /docs)")
+    api.add_argument("--host", default="127.0.0.1", help="127.0.0.1 = this computer only")
+    api.add_argument("--port", type=int, default=8000)
+    api.set_defaults(func=_api)
 
     args = parser.parse_args(argv)
     logging.basicConfig(

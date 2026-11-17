@@ -13,9 +13,9 @@
 | | |
 |---|---|
 | **שלב נוכחי** | שלב 6: `API`. שלבים 3, 4 ו-5 הושלמו ואומתו בענן |
-| **מה עובד** | **איסוף יומי אוטומטי בענן:** GitHub Actions אוסף פעמיים ביום, ב-04:17 וב-16:17 UTC, מ-35 חברות (Greenhouse, Ashby ו-Lever), כ-1,350 משרות, ושומר ב-Neon. בדיקות אוטומטיות רצות בכל העלאה. 182 בדיקות עוברות. `jobmarket transform` בונה את השכבה הנקייה, `clean`, ורץ בענן מיד אחרי האיסוף. **חדש:** שכבת `analytics`, דוחות מוכנים מעל `clean` |
+| **מה עובד** | **איסוף יומי אוטומטי בענן:** GitHub Actions אוסף פעמיים ביום, ב-04:17 וב-16:17 UTC, מ-35 חברות (Greenhouse, Ashby ו-Lever), כ-1,350 משרות, ושומר ב-Neon. בדיקות אוטומטיות רצות בכל העלאה. 188 בדיקות עוברות. `jobmarket transform` בונה את השכבה הנקייה, `clean`, ורץ בענן מיד אחרי האיסוף. **חדש:** שכבת `analytics`, דוחות מוכנים מעל `clean` |
 | **לבדוק** | שהריצות המתוזמנות רצות, פעמיים ביום. GitHub מאחר באופן קבוע: ה-04:17 רץ בפועל בסביבות 12:00 UTC, וה-16:17 בסביבות 21:30. זה תקין |
-| **הצעד הבא** | שלב 6: `API`. קודם תכנון ואישור, אחר כך קוד |
+| **הצעד הבא** | 6ב: `/jobs` ו-`/jobs/{id}`, עם סינון ועמודים |
 
 ---
 
@@ -49,6 +49,9 @@ uv run jobmarket collect
 
 # 8. Build / update the clean layer from the raw layer
 uv run jobmarket transform
+
+# 9. Run the REST API, then open http://127.0.0.1:8000/docs (Swagger). Ctrl+C stops it.
+uv run jobmarket api
 ```
 
 </div>
@@ -95,7 +98,12 @@ israel-tech-jobs-analytics/ # (local folder is named data-intelligence-project)
 │   │   ├── roles.py        #     Title -> role category, seniority, employment type
 │   │   ├── technologies.py #     Finding named technologies in title + description
 │   │   └── text.py         #     Whitespace, HTML -> plain text, keyword matching
-│   ├── cli.py              #   Command line: `jobmarket collect`, `jobmarket transform`
+│   ├── cli.py              #   Command line: `jobmarket collect`, `transform`, `api`
+│   ├── api/                #   The REST API (FastAPI), read-only
+│   │   ├── app.py          #     Builds the app; Swagger at /docs
+│   │   ├── deps.py         #     One read-only DB session per request
+│   │   ├── errors.py       #     One error format for every failure
+│   │   └── routes/         #     The endpoints, one file per group (health, ...)
 │   └── db/
 │       ├── engine.py       #     Database connection
 │       └── models.py       #     Table definitions (raw + clean layers)
@@ -558,6 +566,21 @@ FROM raw.ingestion_runs ORDER BY run_id DESC;
 - **פיתוח תוכנה מפוצל לחמישה תחומים,** ויחד הוא כ-22% מהמשרות, יותר מ-`Product` (15%). רעיון לשלב 7: רמה של "משפחת תחומים".
 
 **זהירות:** בתחומים עם פחות מ-5 משרות (`QA`, ‏`Mobile`, ‏`Frontend`) הדירוג הוא רעש. בדשבורד נציג ליד כל תחום כמה משרות יש בו.
+
+### 2026-11-17: שלב 6, תכנון ה-`API`, ו-6א: השלד ✅
+
+**שלוש החלטות:**
+- **ה-`API` רץ במחשב המקומי בלבד,** כמו באפיון. שרת שרץ כל הזמן בענן עולה כסף ותחזוקה. ה-`README` יכלול צילומי מסך של `Swagger`.
+- **`time-open`:** ממוצע כללי, ולצידו פירוט לפי תחום, **עם מספר המשרות שכל שורה מבוססת עליהן.** חיתוך לפי טכנולוגיה או חברה ייתן קבוצות של משרה אחת, ולכן יתווסף רק כשיצטברו נתונים.
+- **`trends`:** יום, שבוע וחודש.
+
+**מה נבנה ב-6א:**
+- **`FastAPI` ו-`Uvicorn`,** ופקודה חדשה: `uv run jobmarket api`.
+- **`/health`:** האם השרת חי, האם יש חיבור למסד, ומתי הריצה האחרונה שעובדה.
+- **פורמט שגיאה אחיד** לכל כישלון: `{"error": {"status", "message", "details"}}`. מסד נתונים שלא זמין מחזיר `503` ברור.
+- **קריאה בלבד:** כל בקשה רצה בטרנזקציה של `READ ONLY`, ולכן `PostgreSQL` עצמו דוחה כל שינוי. גם באג ב-`endpoint` לא יכול לפגוע בנתונים.
+- **דף `Swagger`** ב-`/docs`.
+- 6 בדיקות חדשות עם `TestClient`, ובסך הכול 188.
 
 ---
 
