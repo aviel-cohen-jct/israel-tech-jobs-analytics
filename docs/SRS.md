@@ -410,7 +410,7 @@ israel-tech-jobs-analytics/
 | 3ב. סיווג תפקידים | `role_category`, `seniority` ו-`is_tech`, לפי מילות מפתח בכותרת (Q-03) | כל משרה מסווגת |
 | 3ג. טכנולוגיות | `technologies.yaml` וחילוץ מהתיאור | `clean.job_technologies` |
 | 4. Connectors נוספים ✅ | חברות נוספות ב-Greenhouse, connector ל-Ashby, ואחריו Lever | **35 חברות** (Greenhouse 27, Ashby 6, Lever 2), כ-390 משרות בישראל |
-| 5. Analytics 🟡 | Star Schema, שאילתות KPI, משך פתיחה | סכמת `analytics`: 14 `views`. נבנה במחשב, ממתין לאימות בענן |
+| 5. Analytics ✅ | Star Schema, שאילתות KPI, משך פתיחה | סכמת `analytics`: 14 `views`. אומת בענן ב-2026-11-17 |
 | 6. API | FastAPI, endpoints ובדיקות | Swagger פעיל |
 | 7. Dashboard | Power BI | dashboard, צילומי מסך ו-PDF |
 | 8. בדיקות ו-CI | השלמת כיסוי, GitHub Actions | CI ירוק |
