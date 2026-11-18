@@ -13,7 +13,7 @@ from fastapi import FastAPI
 from sqlalchemy.orm import Session, sessionmaker
 
 from jobmarket.api.errors import register_error_handlers
-from jobmarket.api.routes import health, jobs
+from jobmarket.api.routes import analytics, health, jobs
 from jobmarket.api.vocabulary import city_vocabulary, role_vocabulary, technology_vocabulary
 from jobmarket.db import get_engine, get_session_factory
 from jobmarket.processing.locations import load_cities
@@ -59,4 +59,5 @@ def create_app(session_factory: sessionmaker[Session] | None = None) -> FastAPI:
     }
     app.include_router(health.router)
     app.include_router(jobs.router)
+    app.include_router(analytics.router)
     return app

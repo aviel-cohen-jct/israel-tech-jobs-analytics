@@ -275,6 +275,8 @@ companies.yaml
 | `GET /health` | בדיקת חיים, כולל חיבור ל-DB וזמן הריצה האחרונה |
 | `GET /jobs` | רשימת משרות עם pagination ומסננים: role, location, technology, company, active, date range |
 | `GET /jobs/{id}` | פרטי משרה |
+| `GET /analytics/overview` | המספרים הראשיים. *(נוסף ב-2026-11-18)* |
+| `GET /analytics/roles` | משרות פתוחות לפי תחום. *(נוסף ב-2026-11-18)* |
 | `GET /analytics/technologies` | הטכנולוגיות המבוקשות, עם אפשרות סינון לפי תפקיד |
 | `GET /analytics/locations` | התפלגות לפי עיר ואזור |
 | `GET /analytics/trends` | משרות שנפתחו, נסגרו ופתוחות לאורך זמן (יום, שבוע או חודש) |
@@ -411,7 +413,7 @@ israel-tech-jobs-analytics/
 | 3ג. טכנולוגיות | `technologies.yaml` וחילוץ מהתיאור | `clean.job_technologies` |
 | 4. Connectors נוספים ✅ | חברות נוספות ב-Greenhouse, connector ל-Ashby, ואחריו Lever | **35 חברות** (Greenhouse 27, Ashby 6, Lever 2), כ-390 משרות בישראל |
 | 5. Analytics ✅ | Star Schema, שאילתות KPI, משך פתיחה | סכמת `analytics`: 14 `views`. אומת בענן ב-2026-11-17 |
-| 6. API | FastAPI, endpoints ובדיקות | Swagger פעיל |
+| 6. API 🟡 | FastAPI, endpoints ובדיקות | Swagger פעיל: 9 `endpoints`. נשארו צילומי מסך |
 | 7. Dashboard | Power BI | dashboard, צילומי מסך ו-PDF |
 | 8. בדיקות ו-CI | השלמת כיסוי, GitHub Actions | CI ירוק |
 | 9. תיעוד וסיום | README, ארכיטקטורה, data dictionary, תיאור לקורות החיים | פרויקט מוכן להצגה |
