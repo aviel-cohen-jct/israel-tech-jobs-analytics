@@ -13,9 +13,9 @@
 | | |
 |---|---|
 | **שלב נוכחי** | שלב 6: `API`. שלבים 3, 4 ו-5 הושלמו ואומתו בענן |
-| **מה עובד** | **איסוף יומי אוטומטי בענן:** GitHub Actions אוסף פעמיים ביום, ב-04:17 וב-16:17 UTC, מ-35 חברות (Greenhouse, Ashby ו-Lever), כ-1,350 משרות, ושומר ב-Neon. בדיקות אוטומטיות רצות בכל העלאה. 188 בדיקות עוברות. `jobmarket transform` בונה את השכבה הנקייה, `clean`, ורץ בענן מיד אחרי האיסוף. **חדש:** שכבת `analytics`, דוחות מוכנים מעל `clean` |
+| **מה עובד** | **איסוף יומי אוטומטי בענן:** GitHub Actions אוסף פעמיים ביום, ב-04:17 וב-16:17 UTC, מ-35 חברות (Greenhouse, Ashby ו-Lever), כ-1,350 משרות, ושומר ב-Neon. בדיקות אוטומטיות רצות בכל העלאה. 223 בדיקות עוברות. `jobmarket transform` בונה את השכבה הנקייה, `clean`, ורץ בענן מיד אחרי האיסוף. **חדש:** שכבת `analytics`, דוחות מוכנים מעל `clean` |
 | **לבדוק** | שהריצות המתוזמנות רצות, פעמיים ביום. GitHub מאחר באופן קבוע: ה-04:17 רץ בפועל בסביבות 12:00 UTC, וה-16:17 בסביבות 21:30. זה תקין |
-| **הצעד הבא** | 6ב: `/jobs` ו-`/jobs/{id}`, עם סינון ועמודים |
+| **הצעד הבא** | 6ג: ארבעת ה-`endpoints` של `analytics` |
 
 ---
 
@@ -103,7 +103,8 @@ israel-tech-jobs-analytics/ # (local folder is named data-intelligence-project)
 │   │   ├── app.py          #     Builds the app; Swagger at /docs
 │   │   ├── deps.py         #     One read-only DB session per request
 │   │   ├── errors.py       #     One error format for every failure
-│   │   └── routes/         #     The endpoints, one file per group (health, ...)
+│   │   ├── vocabulary.py   #     Filter values: "tlv" -> "Tel Aviv-Yafo", typo -> suggestion
+│   │   └── routes/         #     The endpoints, one file per group: health, jobs
 │   └── db/
 │       ├── engine.py       #     Database connection
 │       └── models.py       #     Table definitions (raw + clean layers)
@@ -581,6 +582,29 @@ FROM raw.ingestion_runs ORDER BY run_id DESC;
 - **קריאה בלבד:** כל בקשה רצה בטרנזקציה של `READ ONLY`, ולכן `PostgreSQL` עצמו דוחה כל שינוי. גם באג ב-`endpoint` לא יכול לפגוע בנתונים.
 - **דף `Swagger`** ב-`/docs`.
 - 6 בדיקות חדשות עם `TestClient`, ובסך הכול 188.
+
+### 2026-11-18: 6ב, `/jobs` ו-`/jobs/{id}` ✅
+
+**`/jobs`: רשימת משרות, עם סינון ועמודים.**
+
+| פרמטר | דוגמה |
+|---|---|
+| `role`, `city`, `technology`, `company` | `?role=Backend&city=tlv&technology=k8s` |
+| `is_tech` | `?is_tech=true` |
+| `status` | `open` (ברירת מחדל), `closed` או `all` |
+| `since` | `?since=2026-11-15`: רק משרות שראינו מהתאריך הזה |
+| `limit`, `offset` | עמודים: 20 בעמוד כברירת מחדל, עד 100. התשובה כוללת את `total`, המספר הכולל |
+
+**`/jobs/{id}`: משרה אחת,** עם התיאור המלא, הקישור למודעה, המיקום כמו שהמודעה כתבה אותו, והטכנולוגיות.
+
+**החלטה: ערכי סינון באנגלית בלבד, בכל הפרמטרים.**
+- **בלי הבדל בין אותיות גדולות לקטנות, וכולל כינויים באנגלית** שכבר קיימים בקבצי ההגדרות: `tlv` לתל אביב, `k8s` ל-`Kubernetes`, `golang` ל-`Go`.
+- **בלי עברית.** מי שקורא ל-`API` הוא תוכנה, ותרגום לעברית הוא תפקיד של המסך שאדם רואה. כך עובדים כמעט כל ה-`APIs`. עברית בכל הפרמטרים הייתה דורשת תרגום של 21 תחומים ו-35 חברות, ותחזוקה בכל הוספה. הכינויים בעברית ב-`locations.yaml` נשארים לזיהוי ערים בתוך מודעות.
+- **ערך לא מוכר הוא שגיאה `422`, לא רשימה ריקה.** רשימה ריקה הייתה נראית כמו "אין משרות", ומסתירה שגיאת הקלדה. השגיאה מציעה תיקון ומפרטת את הערכים המותרים: `unknown city: 'Hiafa'. Did you mean 'Haifa'?`.
+
+**אבטחה:** הערכים שהלקוח שולח לא נכתבים לתוך טקסט ה-`SQL`. הם עוברים כפרמטרים (`:city`), ולכן לא יכולים לשנות את מה שהשאילתה עושה (`SQL injection`). זה בנוסף לטרנזקציה של קריאה בלבד.
+
+**בדיקות:** 12 בדיקות יחידה לערכי הסינון ו-23 בדיקות ל-`endpoints`, על "עולם קטן" של 4 משרות. בסך הכול 223.
 
 ---
 

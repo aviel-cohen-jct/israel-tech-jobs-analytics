@@ -13,8 +13,12 @@ from fastapi import FastAPI
 from sqlalchemy.orm import Session, sessionmaker
 
 from jobmarket.api.errors import register_error_handlers
-from jobmarket.api.routes import health
+from jobmarket.api.routes import health, jobs
+from jobmarket.api.vocabulary import city_vocabulary, role_vocabulary, technology_vocabulary
 from jobmarket.db import get_engine, get_session_factory
+from jobmarket.processing.locations import load_cities
+from jobmarket.processing.roles import load_roles
+from jobmarket.processing.technologies import load_technologies
 
 DESCRIPTION = """
 Israeli tech job market data, collected twice a day from the public job-board APIs of
@@ -47,5 +51,12 @@ def create_app(session_factory: sessionmaker[Session] | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     register_error_handlers(app)
+    # The allowed values for filters, from the same config files the ETL uses.
+    app.state.vocabulary = {
+        "city": city_vocabulary(load_cities()),
+        "technology": technology_vocabulary(load_technologies()),
+        "role": role_vocabulary(load_roles()),
+    }
     app.include_router(health.router)
+    app.include_router(jobs.router)
     return app

@@ -31,12 +31,26 @@ class ErrorResponse(BaseModel):
     error: ErrorBody
 
 
+class ApiError(Exception):
+    """Raised by our own code: "job not found", "unknown city"... Becomes the error format."""
+
+    def __init__(self, status: int, message: str, details: Any = None):
+        super().__init__(message)
+        self.status = status
+        self.message = message
+        self.details = details
+
+
 def error_response(status: int, message: str, details: Any = None) -> JSONResponse:
     body = ErrorResponse(error=ErrorBody(status=status, message=message, details=details))
     return JSONResponse(status_code=status, content=body.model_dump())
 
 
 def register_error_handlers(app: FastAPI) -> None:
+    @app.exception_handler(ApiError)
+    async def api_error(request: Request, exc: ApiError) -> JSONResponse:
+        return error_response(exc.status, exc.message, exc.details)
+
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException) -> JSONResponse:
         # Also covers routing errors, e.g. 404 for an unknown URL.
