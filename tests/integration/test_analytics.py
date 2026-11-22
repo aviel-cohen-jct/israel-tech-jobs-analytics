@@ -179,6 +179,29 @@ def test_data_freshness_and_dates(session_factory, world):
         assert d.week_start <= d.date < d.week_start + timedelta(days=7)
 
 
+def test_last_7_days_flags(session_factory, world):
+    """The rule for "opened" and "closed" this week, on every job. "Today" is Nov 16."""
+    result = {
+        r.title[-1]: (r.opened_last_7_days, r.closed_last_7_days)
+        for r in rows(session_factory, "SELECT * FROM analytics.fact_jobs")
+    }
+    assert result == {
+        "A": (False, False),  # already there on our first look: we did not see it open
+        "B": (True, False),
+        "C": (True, True),
+        "D": (True, True),
+        "E": (False, False),
+    }
+
+
+def test_last_7_days_flags_before_the_first_transform(session_factory, add_job):
+    """No "today" yet: the jobs are still there, and the flags are false, not empty."""
+    job_id = add_job("1", first_seen=utc(10), last_seen=utc(14), closed=utc(15))
+    row = fact(session_factory, job_id)
+    assert row.opened_last_7_days is False
+    assert row.closed_last_7_days is False
+
+
 def test_kpi_overview(session_factory, world):
     (kpi,) = rows(session_factory, "SELECT * FROM analytics.kpi_overview")
     assert kpi.open_jobs == 3  # A, B, E
