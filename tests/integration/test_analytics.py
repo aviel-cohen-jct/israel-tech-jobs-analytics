@@ -274,21 +274,44 @@ def test_days_open_by_role_uses_exact_durations_only(session_factory, world):
 
 # ------------------------------------------------------------------ hybrid work, per company
 #
-# Real sentences from the postings (2026-11-26). One company per case.
+# Real sentences from the postings (2026-11-26). One company per case. Only wordings about
+# the workplace count (an allow list): a new technical use of the word must not count.
 
 
 @pytest.mark.parametrize(
     ("descriptions", "expected"),
     [
-        (["Glilot\nHybrid\nFull-time"], True),
-        (["*All our offices work in a hybrid model, so you can work from home"], True),
-        (["- Proven experience in global B2C companies.\n#LI-TL1 #LI-Hybrid"], True),
+        # Every workplace wording we saw:
+        (["Glilot\nHybrid\nFull-time\nWhat you'll do:"], True),
+        (["Role summary -\nHybrid\nFull-time"], True),
+        (["Location: Givatayim (Tel Aviv area), Israel. Hybrid.\nHow to apply"], True),
+        (["Experience: 5+ Years Work model: Hybrid\nWe Are"], True),
+        (["*All Similarweb offices work in a hybrid model, so you can work from home"], True),
+        (["candidates will follow our hybrid work model. This includes"], True),
+        (["We follow a hybrid working model that combines working from home"], True),
+        (["We offer a hybrid work schedule with 3 days in-office"], True),
+        (["flexible, and hybrid work environment.\n#IL-Hybrid"], True),
+        (["Health insurance\nHybrid work and a lovely office in TLV"], True),
+        (["Hybrid work:\nAt Forter, we embrace a hybrid work model"], True),
+        (["Hybrid position, Monday–Friday\nAt JFrog, we're reinventing DevOps"], True),
+        (["Hybrid position based in our Netanya office."], True),
         (["Hybrid student role in Haifa (2 days in office + remote)."], True),
-        # The word, but about technology, not the workplace:
+        (["We're a hybrid company with a big vision and a startup soul."], True),
+        (["Our Tel-Aviv team is working in a hybrid of remote and in-office work."], True),
+        (["- Proven experience in global B2C companies.\n#LI-TL1 #LI-Hybrid"], True),
+        (["Industry certifications such as OSCP.\n#LI-HYBRID\n#LI-AZ1"], True),
+        (["- Experience writing operational SOPs.\n#LI-Hybrid"], True),
+        # The word, but about technology or business, not the workplace:
         (["Demonstrated experience managing hybrid-cloud infrastructure (must)."], False),
         (["Experience with hybrid cloud environments."], False),
         (["state-of-the-art indexing, vector/hybrid retrieval, and serving"], False),
+        (["Experience building hybrid search over text and vectors."], False),
         (["Lead the evolution of our hybrid and usage-based pricing models"], False),
+        (["Hands-on experience with usage-based or hybrid pricing models."], False),
+        (["reliable delivery of our SaaS and hybrid offerings. This role"], False),
+        (["- Support hybrid and multi-cloud patterns that align with customers"], False),
+        (["Build a hybrid model that combines rules and machine learning."], False),
+        (["Run hybrid workloads on Kubernetes."], False),
         # One real mention is enough, even next to a technical one:
         (["Experience with hybrid cloud.", "This is a hybrid position."], True),
         ([None, "No word about it here."], False),
