@@ -272,6 +272,75 @@ def test_days_open_by_role_uses_exact_durations_only(session_factory, world):
     assert result == {"Backend": (1, 1.0, 1), "Sales": (1, 4.0, 4)}  # D: 12->13, C: 11->15
 
 
+# ------------------------------------------------------------------ hybrid work, per company
+#
+# Real sentences from the postings (2026-11-26). One company per case.
+
+
+@pytest.mark.parametrize(
+    ("descriptions", "expected"),
+    [
+        (["Glilot\nHybrid\nFull-time"], True),
+        (["*All our offices work in a hybrid model, so you can work from home"], True),
+        (["- Proven experience in global B2C companies.\n#LI-TL1 #LI-Hybrid"], True),
+        (["Hybrid student role in Haifa (2 days in office + remote)."], True),
+        # The word, but about technology, not the workplace:
+        (["Demonstrated experience managing hybrid-cloud infrastructure (must)."], False),
+        (["Experience with hybrid cloud environments."], False),
+        (["state-of-the-art indexing, vector/hybrid retrieval, and serving"], False),
+        (["Lead the evolution of our hybrid and usage-based pricing models"], False),
+        # One real mention is enough, even next to a technical one:
+        (["Experience with hybrid cloud.", "This is a hybrid position."], True),
+        ([None, "No word about it here."], False),
+    ],
+)
+def test_mentions_hybrid(session_factory, descriptions, expected):
+    company_id = add_company_with_jobs(session_factory, descriptions)
+    assert mentions_hybrid(session_factory, company_id) is expected
+
+
+def test_mentions_hybrid_counts_open_jobs_only(session_factory):
+    company_id = add_company_with_jobs(session_factory, ["Hybrid position"], closed=True)
+    assert mentions_hybrid(session_factory, company_id) is False
+
+
+def add_company_with_jobs(session_factory, descriptions, closed=False) -> int:
+    with session_factory.begin() as session:
+        company = CleanCompany(source="greenhouse", company_key="acme", name="Acme")
+        session.add(company)
+        session.flush()
+        for i, description in enumerate(descriptions):
+            session.add(
+                Job(
+                    company_id=company.company_id,
+                    external_id=str(i),
+                    title="Backend Engineer",
+                    role_category="Backend",
+                    is_tech=True,
+                    seniority="Not specified",
+                    employment_type="Full-time",
+                    description_text=description,
+                    first_seen_at=utc(10),
+                    last_seen_at=utc(14),
+                    closed_at=utc(15) if closed else None,
+                    is_active=not closed,
+                    seen_in_first_run=False,
+                    content_hash="x" * 64,
+                    content_updated_at=utc(10),
+                )
+            )
+        return company.company_id
+
+
+def mentions_hybrid(session_factory, company_id: int) -> bool:
+    (row,) = rows(
+        session_factory,
+        "SELECT mentions_hybrid FROM analytics.dim_company WHERE company_id = :id",
+        id=company_id,
+    )
+    return row.mentions_hybrid
+
+
 def test_no_data_yet(session_factory):
     """Before the first transform there is no "today": the reports are empty, not an error."""
     assert rows(session_factory, "SELECT * FROM analytics.kpi_overview") == []
