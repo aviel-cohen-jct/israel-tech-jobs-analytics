@@ -427,7 +427,7 @@ israel-tech-jobs-analytics/
 | 6. API ✅ | FastAPI, endpoints ובדיקות | Swagger פעיל: 9 `endpoints`, עם צילומי מסך ביומן הפרויקט |
 | 7. Dashboard ✅ | Power BI | שלושה עמודים, ואומתו מול `Neon`. עמוד המגמות, צילומי המסך וה-PDF בסיום, כשיצטברו מספיק נתונים |
 | 8. בדיקות ו-CI ✅ | השלמת כיסוי, GitHub Actions | CI ירוק, כיסוי 98%, רצפה של 95% ב-CI |
-| 9. תיעוד וסיום ✅ | README, ארכיטקטורה, data dictionary, תיאור לקורות החיים | README באנגלית עם תרשים ארכיטקטורה, מילון נתונים, ו-`docker compose` מלא |
+| 9. תיעוד וסיום ✅ | README, ארכיטקטורה, data dictionary | README באנגלית עם תרשים ארכיטקטורה, מילון נתונים, ו-`docker compose` מלא |
 
 ---
 
