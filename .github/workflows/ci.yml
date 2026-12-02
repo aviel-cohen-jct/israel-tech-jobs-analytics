@@ -51,5 +51,7 @@ jobs:
       - name: Apply database migrations
         run: uv run alembic upgrade head
 
-      - name: Run tests
-        run: uv run pytest -v
+      # Coverage: which lines of src/jobmarket the tests actually run. The report lists the
+      # uncovered lines; below 95% the job fails, so new code arrives with its tests.
+      - name: Run tests (with coverage)
+        run: uv run pytest -v --cov=jobmarket --cov-report=term-missing --cov-fail-under=95

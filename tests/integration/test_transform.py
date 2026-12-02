@@ -175,6 +175,26 @@ def test_failed_fetch_never_closes_jobs(collector, fake, transformer, session_fa
         assert j.last_seen_at == t1  # not seen in the failed run, but not closed either
 
 
+def test_posting_without_a_title_is_rejected_but_the_job_stays_open(
+    collector, fake, transformer, session_factory
+):
+    """A broken posting is not a closed job: the source still lists it."""
+    fake.jobs["acme"] = [job(1)]
+    collector.run([company("acme")])
+    fake.jobs["acme"] = [job(1, title="  "), job(2, title="")]  # 1 lost its title; 2 never had one
+    collector.run([company("acme")])
+
+    counts = transformer.run()
+
+    assert counts.rejected == 2
+    _, t2 = run_times(session_factory)
+    jobs = jobs_by_id(session_factory)
+    assert set(jobs) == {"1"}  # job 2 is not inserted
+    assert jobs["1"].is_active
+    assert jobs["1"].last_seen_at == t2  # still seen in the source
+    assert jobs["1"].title == "Backend Engineer"  # the last good version is kept
+
+
 def test_jobs_of_a_company_added_later_are_not_first_run(
     collector, fake, transformer, session_factory
 ):

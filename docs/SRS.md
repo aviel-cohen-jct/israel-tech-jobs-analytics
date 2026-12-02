@@ -419,7 +419,7 @@ israel-tech-jobs-analytics/
 | 5. Analytics ✅ | Star Schema, שאילתות KPI, משך פתיחה | סכמת `analytics`: 14 `views`. אומת בענן ב-2026-11-17 |
 | 6. API ✅ | FastAPI, endpoints ובדיקות | Swagger פעיל: 9 `endpoints`, עם צילומי מסך ב-`README` |
 | 7. Dashboard | Power BI | dashboard, צילומי מסך ו-PDF |
-| 8. בדיקות ו-CI | השלמת כיסוי, GitHub Actions | CI ירוק |
+| 8. בדיקות ו-CI ✅ | השלמת כיסוי, GitHub Actions | CI ירוק, כיסוי 98%, רצפה של 95% ב-CI |
 | 9. תיעוד וסיום | README, ארכיטקטורה, data dictionary, תיאור לקורות החיים | פרויקט מוכן להצגה |
 
 ---

@@ -87,6 +87,43 @@ def test_one_company_failing_does_not_stop_the_run(collector, fake, session_fact
         assert failed.seen_external_ids is None  # a failed fetch never claims jobs are gone
 
 
+def test_a_bug_in_a_connector_does_not_stop_the_run(collector, fake, session_factory):
+    """Not a network error but an unexpected exception: recorded, and the run goes on."""
+    fake.jobs["buggy"] = RuntimeError("unexpected field type")
+    fake.jobs["acme"] = [job(1)]
+
+    summary = collector.run([company("buggy"), company("acme")])
+
+    assert summary.status == "partial"
+    assert count(session_factory, JobPayload) == 1
+    with session_factory() as s:
+        failed = s.execute(select(SourceFetch).where(SourceFetch.success.is_(False))).scalar_one()
+        assert failed.company_key == "buggy"
+        assert failed.error == "RuntimeError: unexpected field type"
+
+
+def test_storage_failure_counts_as_a_failed_fetch(collector, fake, session_factory, monkeypatch):
+    """E.g. Neon's storage limit (D-04, Q-05). The source answered, but nothing was saved."""
+    fake.jobs["acme"] = [job(1), job(2)]
+
+    def storage_full(*args, **kwargs):
+        raise RuntimeError("project size limit (512 MB) has been exceeded")
+
+    monkeypatch.setattr(collector, "_store_successful_fetch", storage_full)
+    summary = collector.run([company("acme")])
+
+    assert summary.status == "failed"  # exit code 1: GitHub emails
+    assert count(session_factory, JobPayload) == 0
+    with session_factory() as s:
+        fetch = s.execute(select(SourceFetch)).scalar_one()
+        assert not fetch.success
+        assert fetch.http_status == 200  # the source itself was fine
+        assert fetch.error.startswith("storage failed: RuntimeError")
+        # Most important: a fetch we could not save never says the jobs are gone,
+        # so the clean layer will not close them.
+        assert fetch.seen_external_ids is None
+
+
 def test_all_companies_failing_marks_run_failed(collector, fake, session_factory):
     fake.jobs["broken"] = FetchError("HTTP 500", http_status=500)
     summary = collector.run([company("broken")])
