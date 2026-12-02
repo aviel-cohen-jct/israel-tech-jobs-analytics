@@ -69,5 +69,4 @@ Then open `http://127.0.0.1:8000/docs`.
 ## Further reading
 
 - **[Data dictionary](docs/data-dictionary.md):** a description of every table and column in the reporting layer.
-- **[Project log (in Hebrew)](docs/progress-log.he.md):** a chronological record of every step, decision and mistake.
 - **[Requirements and design decisions (in Hebrew)](docs/SRS.md):** the specification written before the first line of code, and every design decision with its reasoning.

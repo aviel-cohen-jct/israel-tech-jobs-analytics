@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| **גרסה** | 2.7 |
+| **גרסה** | 2.8 |
 | **תאריך** | 2026-11-16 |
 | **סטטוס** | טיוטה לאישור |
 | **סוג הפרויקט** | End-to-End Data Engineering & Analytics Platform (פרויקט פורטפוליו) |
@@ -28,6 +28,7 @@
 | 2.5 | Phase 3ג: חילוץ טכנולוגיות (D-17), `config/technologies.yaml`, טבלאות `technologies` ו-`job_technologies`. נוספה משפחה 12, Security Tools. |
 | 2.6 | Comeet הוסרה מהמקורות (D-18). במקומה Ashby, לצד Lever. |
 | 2.7 | התפלגות גיאוגרפית הוסרה מהדשבורד, וגם המסנן לפי אזור (D-19). |
+| 2.8 | גרסת סיום: המסמך מתאר את מה שנבנה בפועל. נסגרה Q-05. נוספו D-20 (עבודה היברידית), D-21 (סיווג בלי מילים בודדות) ו-D-22 (סוף האיסוף). עודכנו הדשבורד (סעיף 7), האוטומציה (8), הטכנולוגיות (11), מבנה הפרויקט (12) והשלבים (13). |
 
 ---
 
@@ -83,6 +84,9 @@
 | D-17 | **חילוץ טכנולוגיות:** רק טכנולוגיות **עם שם** (Python, AWS, Claude Code), בלי מושגים כלליים (AI, cloud, microservices). רק צורות כתיבה שאי אפשר לבלבל עם אנגלית רגילה: מילים דו-משמעיות מותאמות לפי אותיות גדולות (`Excel` מול `excel`), וביטויים כמו `R&D` ו-`Go-To-Market` נמחקים לפני החיפוש. טכנולוגיה בלי כתיב בטוח לא נכללת (`R`). **כל אזכור נספר**, בלי להבדיל בין דרישה ליתרון. מחפשים בכותרת ובתיאור, בכל המשרות. לכל טכנולוגיה משפחה אחת (`category`). | בנתונים האמיתיים `R` הופיע 95 פעמים וכולן היו `R&D`, ו-`AI` הופיע ב-229 משרות, בעיקר בטקסט שיווקי. הבחנה בין דרישה ליתרון לא אמינה, כי המבנה שונה בכל חברה. |
 | D-18 | **רק מקורות שהבעלים שלהם פרסמו לשימוש ציבורי.** Comeet הוסרה: ה-API שלה דורש `token` שמנהל המערכת של החברה מקבל בהגדרות הפנימיות. העובדה שה-`token` מופיע בקוד של דף הקריירה הציבורי לא הופכת אותו למורשה לשימוש של צד שלישי. לא שולפים מפתחות מדפים. במקום Comeet: **Ashby**, שה-API של לוח המשרות שלה פתוח בלי מפתח. משרות ב-Ashby עם `isListed = false` (נגישות רק בקישור ישיר) לא נאספות. | יושרה קודמת לכיסוי. בגרסה 2.0 של האפיון נכתב בטעות שה-`token` "נשלף מדף הקריירה". הטעות זוהתה ב-2026-11-16, לפני שנכתב קוד. בנוסף, monday, שהייתה הסיבה העיקרית ל-Comeet, כבר לא מפרסמת בה משרות. |
 | D-19 | **אין בדשבורד התפלגות גיאוגרפית.** גרף הערים ומסנן האזור הוסרו מסעיף 7. הדוח `analytics.jobs_by_city` וה-endpoint שלו ב-API נשארים, כנתון גולמי ולא כמסקנה. | **הטיית מדגם.** אנחנו אוספים רק מחברות שמפרסמות משרות ב-Greenhouse, ב-Ashby או ב-Lever, בדרך מותרת (D-18). אלה בעיקר חברות תוכנה צעירות, שיושבות בתל אביב ובהרצליה. חברות גדולות בחיפה, ביקנעם ובבאר שבע משתמשות במערכות אחרות, ולכן לא נכנסו לרשימה. ב-2026-11-23 הנתונים הראו 85% מהמשרות בתל אביב ו-13% בהרצליה. **זה נכון לגבי 35 החברות שלנו, אבל גרף "איפה העבודה" היה מוביל למסקנה שגויה על השוק כולו.** אם בעתיד ייאספו חברות מהצפון ומהדרום, אפשר לשקול להחזיר את הגרף. |
+| D-20 | **עבודה היברידית נמדדת ברמת החברה, לפי רשימה לבנה של ניסוחים.** `dim_company.mentions_hybrid` אומר אם לפחות משרה פתוחה אחת של החברה מתארת עבודה היברידית. נספרים רק ניסוחים של מקום עבודה, כמו `hybrid work model`, `Hybrid position` ו-`#LI-Hybrid`. | **אין שדה מסודר:** בשדה של מערכות הגיוס רק 2 מתוך 280 משרות ציינו מקום עבודה. **ברמת המשרה המידע לא אמין:** חברה אחת כותבת שכל המשרדים שלה היברידיים, אבל המילה מופיעה רק בשליש מהמודעות שלה. **רשימה לבנה ולא רשימת חריגים:** בכל בדיקה נמצא שימוש טכני חדש במילה (`hybrid cloud`, `hybrid pricing`). פספוס משאיר את המשפט "לפחות X חברות מזכירות" נכון, וספירה בטעות הופכת אותו לשקרי. |
+| D-21 | **בכללי הסיווג, צירופים ולא מילים בודדות.** מילה כמו `ai`, `data` או `assistant` לבדה לא מחליטה על תחום. `Data Science & AI` פוצל ל-`Data Science & ML` ול-`AI Engineering`. | ב-2026 המילה `AI` מופיעה בכותרות מכל תחום, ותפסה משרות כמו `IT Manager, AI Ops`. **קריאה של כל הכותרות בתחום** הראתה שתי קבוצות שונות: מדעני נתונים, ומהנדסים שבונים מוצרים על גבי מודלי שפה. כל שינוי בכללים נבדק על כותרות אמיתיות, ומושווה מול כל הכותרות במסד. |
+| D-22 | **האיסוף לא נמשך לנצח, ואין התראה על איסוף שנעצר.** GitHub מכבה תהליכים מתוזמנים במאגר שלא השתנה 60 יום, ושולח מייל אזהרה לפני כן. | אחרי חודשיים של איסוף יש מספיק נתונים למגמות. ריצה שבה כל החברות נכשלו כבר מסתיימת בכישלון ובמייל. ואיסוף שנעצר לבד מבטיח שהמסד לא יגיע למגבלת הנפח (Q-05). |
 
 ---
 
@@ -290,15 +294,19 @@ companies.yaml
 
 ## 7. Dashboard (Power BI)
 
-**תכולה**: KPIs (סך המשרות הפעילות, משרות חדשות השבוע, משך פתיחה חציוני), התפלגות לפי תפקיד, הטכנולוגיות המובילות, מגמות לאורך זמן, השוואת טכנולוגיות בין תפקידים, ומשך פתיחה.
+**תכולה**, בשלושה עמודים:
+- **תמונת מצב:** משרות פתוחות, משרות הנדסה ונתונים, חברות מגייסות, ומשרות שנפתחו ונסגרו בשבוע האחרון. ומשרות פתוחות לפי תחום, מסומנות לפי הנדסה ונתונים מול תפקידים עסקיים.
+- **טכנולוגיות:** הטכנולוגיות המבוקשות ביותר, באחוזים מהמשרות בתחום שנבחר. ביקוש למיומנויות בינה מלאכותית, בסך הכול ולפי תחום.
+- **חברות:** מי מגייס, מי פתח משרות בשבוע האחרון, וכמה חברות מזכירות עבודה היברידית (D-20).
+- **מגמות לאורך זמן ומשך פתיחה:** עמוד רביעי, שנבנה אחרי שהצטברו מספיק שבועות של נתונים יציבים.
 
-**מסננים**: תפקיד, טכנולוגיה, טווח תאריכים, חברה.
+**מסננים**: תחום, בכל עמוד. לחיצה על חברה או על תחום בגרף מסננת את שאר הגרפים בעמוד.
 
 **הוסר:** התפלגות גיאוגרפית ומסנן לפי אזור, בגלל הטיית מדגם (D-19).
 
 **חיבור**: ישירות לסכמת `analytics` במסד הנתונים של הייצור (Neon).
 
-**נגישות ב-GitHub**: צילומי מסך ב-README, ייצוא ל-PDF ב-`dashboard/`, וקובץ ה-`.pbix` עצמו.
+**נגישות ב-GitHub**: צילומי מסך ב-README, ייצוא ל-PDF, והדשבורד עצמו כפרויקט `.pbip` בתיקייה `dashboard/`: קבצי טקסט, בלי הנתונים ובלי כתובת השרת.
 
 ---
 
@@ -306,13 +314,13 @@ companies.yaml
 
 - **תזמון**: workflow בשם `collect.yml` ב-GitHub Actions, עם `schedule` (cron) **פעמיים ביום, בדקות לא עגולות** (04:17 ו-16:17 UTC), ואפשרות הפעלה ידנית (`workflow_dispatch`). ה-workflow מריץ ingestion ואחריו ETL דרך ה-CLI של הפרויקט. אותה פקודת CLI רצה גם מקומית. **למה פעמיים:** GitHub לא מבטיח ריצות מתוזמנות, ובעומס הוא מדלג עליהן, בעיקר בשעות עגולות. הריצה השנייה היא גיבוי, ובזכות D-12 היא כמעט לא צורכת נפח.
 - **סודות**: כתובת מסד הנתונים של הייצור שמורה כ-GitHub Secret, ולא בקוד או בקבצים.
-- **קונטיינר worker מקומי**: אופציונלי, לעתיד. למי שרוצה להריץ את כל המערכת אצלו בלי ענן. כבוי כברירת מחדל (Compose profile).
-- **ריצה שנכשלה**: GitHub שולח התראה במייל כש-workflow נכשל.
+- **הרצה מקומית מלאה**: `docker compose up` מרים את המסד ואת ה-API. איסוף ועיבוד רצים באותו קונטיינר, עם `docker compose run`.
+- **ריצה שנכשלה**: GitHub שולח התראה במייל כש-workflow נכשל. ריצה שבה כל החברות נכשלו מסתיימת בכישלון. **סוף האיסוף:** ראו D-22.
 - **Logging**: מודול `logging` מרכזי עם פלט מובנה, ותיעוד כל ריצה בטבלאות ה-Raw.
 - **בדיקות**:
   - Unit: נרמול, חילוץ טכנולוגיות, סיווג תפקידים, parsing של כל connector (על fixtures של JSON אמיתי שנשמרו מראש), ולוגיקת ה-snapshot.
   - Integration: ETL מול PostgreSQL אמיתי בקונטיינר, ו-API עם `TestClient`.
-- **CI (GitHub Actions)**: workflow בשם `ci.yml`. מריץ lint עם `ruff` ו-`pytest`, עם service זמני של PostgreSQL. רץ על כל push ו-PR. **לא** נוגע במסד הנתונים של הייצור.
+- **CI (GitHub Actions)**: workflow בשם `ci.yml`. מריץ lint עם `ruff` ו-`pytest`, עם service זמני של PostgreSQL. רץ על כל push ו-PR. **לא** נוגע במסד הנתונים של הייצור. **כיסוי:** דוח `pytest-cov` בכל ריצה, ו-CI נכשל מתחת ל-95%.
 
 ---
 
@@ -356,14 +364,14 @@ companies.yaml
 | שפה | Python 3.13 |
 | ניהול סביבה ותלויות | uv (`pyproject.toml` ו-`uv.lock`) |
 | HTTP | httpx, tenacity |
-| עיבוד | Pandas (לפי הצורך), Pydantic |
+| עיבוד והגדרות | Pydantic, PyYAML |
 | DB | PostgreSQL 18 בכל הסביבות: Docker בפיתוח, Neon בייצור, שירות זמני ב-CI |
 | ORM / Migrations | SQLAlchemy 2.x, Alembic |
 | API | FastAPI, Uvicorn |
 | תזמון | GitHub Actions (cron) |
 | ויזואליזציה | Power BI |
 | קונטיינרים | Docker, Docker Compose |
-| בדיקות ואיכות | Pytest, ruff |
+| בדיקות ואיכות | Pytest, pytest-cov, respx, ruff |
 | CI ואיסוף יומי | GitHub Actions |
 | ניהול גרסאות | Git, GitHub |
 
@@ -376,27 +384,26 @@ companies.yaml
 ```
 israel-tech-jobs-analytics/
 ├── src/jobmarket/
-│   ├── config.py
-│   ├── connectors/        # base.py, greenhouse.py, ashby.py, lever.py
-│   ├── ingestion.py
-│   ├── processing/        # normalize.py, skills.py, roles.py, validate.py
-│   ├── etl.py             # כולל לוגיקת snapshot
-│   ├── db/                # models.py, session.py, repositories.py
-│   ├── api/               # main.py, routers/, schemas.py
-│   └── cli.py             # entry point: collect, etl (local and in GitHub Actions)
-├── .github/workflows/     # ci.yml (tests on push), collect.yml (daily collection)
-├── config/                # companies.yaml, technologies.yaml, locations.yaml
-├── migrations/            # Alembic
-├── sql/analytics/         # views של שכבת Analytics
-├── tests/                 # unit/, integration/, fixtures/
-├── dashboard/             # .pbix, PDF, צילומי מסך
-├── docs/                  # SRS.md, architecture.md, database-design.md, data-dictionary.md
+│   ├── config.py           # settings from environment variables / .env
+│   ├── companies.py        # config/companies.yaml
+│   ├── connectors/         # base.py, http.py, greenhouse.py, ashby.py, lever.py
+│   ├── ingestion.py        # collect: sources -> raw
+│   ├── processing/         # parsers, locations, roles, technologies, text
+│   ├── transform.py        # transform: raw -> clean (rebuilds itself when rules change)
+│   ├── db/                 # engine.py, models.py
+│   ├── api/                # app.py, deps.py, errors.py, vocabulary.py, routes/
+│   └── cli.py              # collect, transform, api
+├── .github/workflows/      # ci.yml (tests on push), collect.yml (twice a day)
+├── config/                 # companies, locations, roles, technologies (YAML)
+├── migrations/             # Alembic, including the analytics views
+├── tests/                  # unit/, integration/, fixtures/
+├── dashboard/              # Power BI project (.pbip), as text
+├── docs/                   # SRS.md, data-dictionary.md, progress-log.he.md, images/
 ├── docker-compose.yml
 ├── Dockerfile
 ├── pyproject.toml
 ├── uv.lock
 ├── .env.example
-├── .gitignore
 └── README.md
 ```
 
@@ -410,17 +417,17 @@ israel-tech-jobs-analytics/
 
 | שלב | תוכן | תוצר |
 |---|---|---|
-| 1. Setup ואימות מקורות | git init, מבנה פרויקט, Docker ו-PostgreSQL, אימות ה-endpoints ורשימה ראשונית של חברות ב-Greenhouse | ריפו רץ, ו-`companies.yaml` ראשוני |
-| 2. Raw ו-Ingestion, מקומי ובענן | מודלים ו-Alembic לשכבת ה-Raw, connector של Greenhouse, retry ולוגים, CLI. אחר כך: חשבון Neon, GitHub Secret ו-`collect.yml` | **האיסוף הגולמי רץ בענן כל יום.** ההיסטוריה מתחילה להצטבר עוד לפני שה-ETL קיים, וה-ETL ירוץ עליה בדיעבד |
-| 3א. Clean ו-ETL בסיסי | טבלאות Clean, סינון לישראל, נרמול מיקומים, הסרת HTML, מחזור חיים של משרות (D-03, D-04), ETL שאפשר לשחזר (D-14), `jobmarket transform` ב-`collect.yml` | `clean.jobs` מתעדכן אחרי כל ריצה |
-| 3ב. סיווג תפקידים | `role_category`, `seniority` ו-`is_tech`, לפי מילות מפתח בכותרת (Q-03) | כל משרה מסווגת |
-| 3ג. טכנולוגיות | `technologies.yaml` וחילוץ מהתיאור | `clean.job_technologies` |
+| 1. Setup ואימות מקורות ✅ | git init, מבנה פרויקט, Docker ו-PostgreSQL, אימות ה-endpoints ורשימה ראשונית של חברות ב-Greenhouse | ריפו רץ, ו-`companies.yaml` ראשוני |
+| 2. Raw ו-Ingestion, מקומי ובענן ✅ | מודלים ו-Alembic לשכבת ה-Raw, connector של Greenhouse, retry ולוגים, CLI. אחר כך: חשבון Neon, GitHub Secret ו-`collect.yml` | **האיסוף הגולמי רץ בענן כל יום.** ההיסטוריה מתחילה להצטבר עוד לפני שה-ETL קיים, וה-ETL ירוץ עליה בדיעבד |
+| 3א. Clean ו-ETL בסיסי ✅ | טבלאות Clean, סינון לישראל, נרמול מיקומים, הסרת HTML, מחזור חיים של משרות (D-03, D-04), ETL שאפשר לשחזר (D-14), `jobmarket transform` ב-`collect.yml` | `clean.jobs` מתעדכן אחרי כל ריצה |
+| 3ב. סיווג תפקידים ✅ | `role_category`, `seniority` ו-`is_tech`, לפי מילות מפתח בכותרת (Q-03) | כל משרה מסווגת |
+| 3ג. טכנולוגיות ✅ | `technologies.yaml` וחילוץ מהתיאור | `clean.job_technologies` |
 | 4. Connectors נוספים ✅ | חברות נוספות ב-Greenhouse, connector ל-Ashby, ואחריו Lever | **35 חברות** (Greenhouse 27, Ashby 6, Lever 2), כ-390 משרות בישראל |
 | 5. Analytics ✅ | Star Schema, שאילתות KPI, משך פתיחה | סכמת `analytics`: 14 `views`. אומת בענן ב-2026-11-17 |
-| 6. API ✅ | FastAPI, endpoints ובדיקות | Swagger פעיל: 9 `endpoints`, עם צילומי מסך ב-`README` |
-| 7. Dashboard | Power BI | dashboard, צילומי מסך ו-PDF |
+| 6. API ✅ | FastAPI, endpoints ובדיקות | Swagger פעיל: 9 `endpoints`, עם צילומי מסך ביומן הפרויקט |
+| 7. Dashboard ✅ | Power BI | שלושה עמודים, ואומתו מול `Neon`. עמוד המגמות, צילומי המסך וה-PDF בסיום, כשיצטברו מספיק נתונים |
 | 8. בדיקות ו-CI ✅ | השלמת כיסוי, GitHub Actions | CI ירוק, כיסוי 98%, רצפה של 95% ב-CI |
-| 9. תיעוד וסיום | README, ארכיטקטורה, data dictionary, תיאור לקורות החיים | פרויקט מוכן להצגה |
+| 9. תיעוד וסיום ✅ | README, ארכיטקטורה, data dictionary, תיאור לקורות החיים | README באנגלית עם תרשים ארכיטקטורה, מילון נתונים, ו-`docker compose` מלא |
 
 ---
 
@@ -443,7 +450,9 @@ israel-tech-jobs-analytics/
 
 ---
 
-## 16. שאלות פתוחות
+## 16. שאלות שעלו בתכנון
+
+כל השאלות נסגרו.
 
 | מזהה | שאלה | הערה |
 |---|---|---|
@@ -451,6 +460,6 @@ israel-tech-jobs-analytics/
 | ~~Q-02~~ | ~~רשימת החברות הראשונית~~ | ✅ **נסגרה ב-Phase 1:** 18 חברות ב-Greenhouse. הרחבה שוטפת. |
 | ~~Q-03~~ | ~~הטקסונומיה של התפקידים והוותק~~ | ✅ **נסגרה ב-2026-11-11:** `config/roles.yaml`. כללים מסודרים, והראשון שמתאים מנצח. |
 | ~~Q-04~~ | ~~Analytics כ-views או כ-materialized views~~ | ✅ **נסגרה ב-2026-11-16:** `views` רגילים. הנתונים קטנים, ולכן אין צורך בשמירת תוצאות ובשלב רענון. |
-| Q-05 | מה Neon עושה בפועל כשמגיעים למגבלת הנפח? | לפי התיעוד העדכני, כתיבות נכשלות וקריאות ממשיכות. דף מחירים ישן מתאר השעיה של המסד. נוודא כשנפתח את החשבון ב-Phase 2. |
+| ~~Q-05~~ | ~~מה Neon עושה בפועל כשמגיעים למגבלת הנפח?~~ | ✅ **נסגרה ב-2026-12-02:** לא נגיע למגבלה. בזכות D-12 המסד גדל לאט, והאיסוף נעצר לבד אחרי 60 יום בלי שינויים במאגר (D-22). **ואם בכל זאת:** שמירה שנכשלת נרשמת כמשיכה כושלת, ולא סוגרת משרות (D-04). יש לכך בדיקה אוטומטית. |
 
 </div>
