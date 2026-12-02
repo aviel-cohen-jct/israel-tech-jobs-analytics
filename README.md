@@ -7,8 +7,8 @@
 ## What the data shows
 
 - **Just over half of the openings are in engineering and data.** The rest are business roles, led by product management. Even at tech companies, nearly every other opening is not a development job.
-- **Almost a third of the openings ask for AI skills.** `LLM` is already the third most requested technology, right after `AWS` and `Python`.
-- **We identified two main types of AI roles.** Data scientists, who develop and train models, and AI engineers, who build products on top of language models. **AI engineering already has its own toolkit:** every one of its postings mentions `LLM`, and most also mention `LangChain` and `RAG`.
+- **Almost a third of the openings ask for AI skills.** LLM is already the third most requested technology, right after AWS and Python.
+- **We identified two main types of AI roles.** Data scientists, who develop and train models, and AI engineers, who build products on top of language models. **AI engineering already has its own toolkit:** every one of its postings mentions LLM, and most also mention LangChain and RAG.
 - **Almost half of the companies mention hybrid work,** and they tend to be the larger ones, so together they account for more than half of the openings.
 
 <!-- Screenshot: the Technologies page -->
@@ -19,10 +19,10 @@
 
 | Stage | What happens |
 |---|---|
-| **Collection** | **Twice a day, automatically in the cloud,** using the public APIs of the applicant tracking systems `Greenhouse`, `Ashby` and `Lever` |
-| **`raw`** | **Every response is stored exactly as received.** Everything else can be rebuilt from it |
-| **`clean`** | **One row per job:** role, seniority, city and technologies. **Tracked over time:** when each job opened, and when it closed |
-| **`analytics`** | **The layer the dashboard and the API read from.** A star schema: a jobs fact table, with dimension tables for companies, technologies and dates |
+| **Collection** | **Twice a day, automatically in the cloud,** using the public APIs of the applicant tracking systems Greenhouse, Ashby and Lever |
+| **Raw** | **Every response is stored exactly as received.** Everything else can be rebuilt from it |
+| **Clean** | **One row per job:** role, seniority, city and technologies. **Tracked over time:** when each job opened, and when it closed |
+| **Analytics** | **The layer the dashboard and the API read from.** A star schema: a jobs fact table, with dimension tables for companies, technologies and dates |
 
 ## How it's built
 
@@ -33,11 +33,11 @@
 
 ## Tools
 
-`Python`, `PostgreSQL`, `SQLAlchemy`, `Alembic`, `FastAPI`, `Power BI`, `Docker`, `GitHub Actions`, `Neon`, `pytest`.
+Python, PostgreSQL, SQLAlchemy, Alembic, FastAPI, Power BI, Docker, GitHub Actions, Neon, pytest.
 
 ## Running it
 
-All you need is `Docker`:
+All you need is Docker:
 
 ```
 cp .env.example .env
