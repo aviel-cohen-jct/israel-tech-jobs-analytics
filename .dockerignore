@@ -1,0 +1,15 @@
+# Never inside the image: secrets and local settings.
+.env
+dashboard/
+
+# Not needed to run the app.
+.git/
+.github/
+.venv/
+tests/
+docs/
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
