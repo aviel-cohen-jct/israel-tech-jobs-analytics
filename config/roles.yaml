@@ -22,7 +22,7 @@ role_categories:
     # ---- Non-tech roles whose titles often contain tech words: checked first ----
     - name: Legal
       is_tech: false
-      keywords: [counsel, legal, lawyer, attorney, paralegal, compliance]
+      keywords: [counsel, legal, lawyer, attorney, paralegal, compliance, ai governance, responsible ai]
     - name: Design
       is_tech: false
       keywords: [designer, product design, ux, ui ux, writer]
@@ -78,14 +78,24 @@ role_categories:
     - name: Data Analysis
       is_tech: true
       keywords: [data analyst, analyst, analytics, bi]
-    - name: Data Science & AI
+    # "AI" alone decides nothing: by 2026 it appears in titles of every field ("IT Manager, AI Ops",
+    # "AI Governance"). Split on 2026-12-02 from one "Data Science & AI" category, after reading
+    # all its open titles: models and research on one side, building products with AI on the other.
+    - name: Data Science & ML
       is_tech: true
-      keywords: [data scientist, data science, machine learning, ml, ai, genai, llm, nlp, computer vision,
-                 algorithm, algorithms, decision scientist, applied scientist, prompt engineer, agentic]
+      keywords: [data scientist, data science, machine learning, ml, nlp, computer vision,
+                 algorithm, algorithms, decision scientist, applied scientist, ai researcher, ai research]
+    - name: AI Engineering
+      is_tech: true
+      keywords: [ai engineer, ai engineering, ai developer, ai platform, ai applications, ai enablement,
+                 ai solutions,
+                 genai engineer, llm, agentic, prompt engineer,
+                 head of ai, vp ai, vp of ai, director of ai, ai team lead, ai lead]
     - name: IT
       is_tech: true
       keywords: [it, mis, service desk, helpdesk, help desk, system administrator, sysadmin, salesforce,
-                 business applications, applications & integrations, information systems, erp, netsuite]
+                 business applications, applications & integrations, information systems, erp, netsuite,
+                 business technology]
     - name: DevOps & Infrastructure
       is_tech: true
       keywords: [devops, sre, site reliability, platform engineer, finops, network, observability,

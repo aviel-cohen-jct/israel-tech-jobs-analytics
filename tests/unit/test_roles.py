@@ -21,7 +21,7 @@ def classifier():
         ("AI Fullstack Engineer - Competitive Intelligence", "Full Stack", True),
         ("macOS/iOS SW Engineer", "Mobile", True),
         ("Senior Data Engineer (Infrastructure)", "Data Engineering", True),
-        ("Senior GenAI Engineer", "Data Science & AI", True),
+        ("Senior GenAI Engineer", "AI Engineering", True),
         ("Product Analyst", "Data Analysis", True),
         ("Threat Detection Researcher (Windows/Linux/MacOS)", "Security", True),
         ("Senior Site Reliability Engineer (SRE)", "DevOps & Infrastructure", True),
@@ -57,6 +57,37 @@ def classifier():
         ("Head of MIS", "IT", True),
         ("Senior Global Corporate Program Management", "Product", False),
         ("General Application (Israel)", "Other", False),
+        # 2026-12-02: "Data Science & AI" split in two. All 28 open titles of the old category.
+        # Data Science & ML: models, statistics, research.
+        ("Data Scientist", "Data Science & ML", True),
+        ("Junior Data Scientist", "Data Science & ML", True),
+        ("Senior Data Scientist", "Data Science & ML", True),
+        ("Applied Data Scientist Expert", "Data Science & ML", True),
+        ("Senior Data Scientist - AI Research & Reliability", "Data Science & ML", True),
+        ("Staff Data Scientist- Foundation Models", "Data Science & ML", True),
+        ("Decision Scientist", "Data Science & ML", True),
+        ("Machine Learning Engineer", "Data Science & ML", True),
+        ("Staff ML Research Engineer", "Data Science & ML", True),
+        ("Staff ML Research Scientist", "Data Science & ML", True),
+        ("Applied AI Researcher", "Data Science & ML", True),
+        ("Senior Algorithms Developer", "Data Science & ML", True),
+        ("Senior Algorithms Researcher", "Data Science & ML", True),
+        # AI Engineering: software engineers who build products with AI (LLMs, agents).
+        ("AI Engineer", "AI Engineering", True),
+        ("AI Developer", "AI Engineering", True),
+        ("Gen AI Engineer", "AI Engineering", True),
+        ("Agentic AI Engineer - Product Support", "AI Engineering", True),
+        ("AI Platform Engineer, VibeOps", "AI Engineering", True),  # not DevOps (platform engineer)
+        ("Software Architect, AI Applications", "AI Engineering", True),
+        ("Staff Software Engineer — AI Enablement Group", "AI Engineering", True),
+        ("Senior AI Solutions Builder", "AI Engineering", True),  # an older (closed) job
+        # The bare word "AI" no longer decides: it appears in titles of every field.
+        # "(AI)" is the team's name, not the job:
+        ("Senior Software Engineer – Cato Apps Team (AI)", "Software Engineering", True),
+        ("AI-Native Pod Leader — Payoneer R&D", "Software Engineering", True),
+        ("IT Manager, AI Ops", "IT", True),
+        ("Director of Business Technology & AI Ops", "IT", True),
+        ("Director, AI Governance & Responsible AI", "Legal", False),
     ],
 )
 def test_role_category(classifier, title, category, is_tech):

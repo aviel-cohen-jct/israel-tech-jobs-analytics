@@ -283,7 +283,7 @@ def test_rule_change_triggers_automatic_rebuild(collector, fake, session_factory
     assert jobs_by_id(session_factory)["1"].role_category == "Other"
 
     # Someone adds "wrangler" to the AI rule in roles.yaml.
-    ai_rule = next(r for r in roles.role_categories.rules if r.name == "Data Science & AI")
+    ai_rule = next(r for r in roles.role_categories.rules if r.name == "AI Engineering")
     ai_rule.keywords.append("wrangler")
     after = Transformer(
         session_factory, cities=CITIES, roles=roles, technologies=load_technologies()
@@ -293,7 +293,7 @@ def test_rule_change_triggers_automatic_rebuild(collector, fake, session_factory
     counts = after.run()  # no new collection run, but the rules changed
 
     assert counts.runs == 2  # all runs were replayed
-    assert jobs_by_id(session_factory)["1"].role_category == "Data Science & AI"
+    assert jobs_by_id(session_factory)["1"].role_category == "AI Engineering"
     with session_factory() as s:
         assert s.get_one(EtlState, 1).rules_fingerprint == after.rules_fingerprint
     assert after.run().runs == 0  # and the next transform is back to normal
