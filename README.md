@@ -9,13 +9,21 @@
 - **Just over half of the openings are in engineering and data.** The rest are business roles, led by product management. Even at tech companies, nearly every other opening is not a development job.
 - **Almost a third of the openings ask for AI skills.** LLM is already the third most requested technology, right after AWS and Python.
 - **We identified two main types of AI roles.** Data scientists, who develop and train models, and AI engineers, who build products on top of language models. **AI engineering already has its own toolkit:** every one of its postings mentions LLM, and most also mention LangChain and RAG.
-- **Almost half of the companies mention hybrid work,** and they tend to be the larger ones, so together they account for more than half of the openings.
+- **Just over half of the companies mention hybrid work in their postings,** and those companies account for just over half of the openings.
 
 <!-- Screenshot: the Technologies page -->
 
 ## How it works
 
-<!-- Diagram: companies -> collection -> raw -> processing -> clean -> analytics -> Power BI and API -->
+```mermaid
+flowchart LR
+    A["35 companies<br/>Greenhouse · Ashby · Lever"] -->|"collect<br/>twice a day"| B
+    subgraph DB["PostgreSQL (Neon)"]
+        B[(Raw)] -->|transform| C[(Clean)] -->|SQL views| D[(Analytics)]
+    end
+    D --> E[Power BI dashboard]
+    D --> F[REST API]
+```
 
 | Stage | What happens |
 |---|---|
@@ -60,5 +68,6 @@ Then open `http://127.0.0.1:8000/docs`.
 
 ## Further reading
 
-- **Data dictionary:** a description of every table and column in the reporting layer. (Coming soon)
+- **[Data dictionary](docs/data-dictionary.md):** a description of every table and column in the reporting layer.
 - **[Project log (in Hebrew)](docs/progress-log.he.md):** a chronological record of every step, decision and mistake.
+- **[Requirements and design decisions (in Hebrew)](docs/SRS.md):** the specification written before the first line of code, and every design decision with its reasoning.
