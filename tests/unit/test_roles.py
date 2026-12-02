@@ -102,6 +102,11 @@ def classifier():
         ("Executive Assistant, CTO & Product", "Operations & Admin", False),  # not Product
         ("Office Coordinator", "Operations & Admin", False),
         ("IT Technical Support Specialist", "IT", True),  # "it" beats "technical support"
+        # Analysts of the company's own systems are IT, not data analysis:
+        ("Business Applications System Analyst- Maternity Leave Cover", "IT", True),
+        ("IS Business Analyst", "IT", True),  # IS = information systems
+        ("Business Data Analyst", "Data Analysis", True),  # but this one analyses data
+        ("Decision Analyst", "Data Analysis", True),
     ],
 )
 def test_role_category(classifier, title, category, is_tech):

@@ -46,11 +46,12 @@ role_categories:
       keywords: [marketing, brand, communications, pr manager, seo, content manager, ad operation, ad operations,
                  user acquisition, growth lead, growth manager, market research, market researcher,
                  social media]
-    # IT titles that contain a support phrase: checked before Sales & Customer Success,
-    # so "IT Technical Support" stays IT while "Technical Support Specialist" is customer support.
+    # IT titles that a broader rule below would take: checked before Sales & Customer Success and
+    # Data Analysis, so "IT Technical Support" and "IS Business Analyst" stay IT, while
+    # "Technical Support Specialist" is customer support and "Business Data Analyst" is data analysis.
     - name: IT
       is_tech: true
-      keywords: [it support, it technical support]
+      keywords: [it support, it technical support, system analyst, systems analyst, is business analyst]
     - name: Sales & Customer Success
       is_tech: false
       keywords: [sales, account executive, account manager, business development, bdr, sdr,
