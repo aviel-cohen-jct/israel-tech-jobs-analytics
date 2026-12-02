@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "d68302a1193d61045e65",
   "position": {
     "x": 70,
@@ -319,7 +319,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'yellow = tech role · grey = other'"
+                  "Value": "'yellow = engineering & data role · grey = business role'"
                 }
               }
             }

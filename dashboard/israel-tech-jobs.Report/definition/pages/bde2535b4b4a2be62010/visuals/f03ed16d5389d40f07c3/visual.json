@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "f03ed16d5389d40f07c3",
   "position": {
-    "x": 78,
-    "y": 196,
+    "x": 77.815420866605578,
+    "y": 195.44338264170702,
     "z": 3000,
-    "height": 132,
-    "width": 950,
+    "height": 132.10524937819088,
+    "width": 1080.3675873805471,
     "tabOrder": 3000
   },
   "visual": {
@@ -41,7 +41,8 @@
                 }
               },
               "queryRef": "fact_jobs.Open Tech Jobs",
-              "nativeQueryRef": "Open Tech Jobs"
+              "nativeQueryRef": "Engineering & Data Jobs",
+              "displayName": "Engineering & Data Jobs"
             },
             {
               "field": {
