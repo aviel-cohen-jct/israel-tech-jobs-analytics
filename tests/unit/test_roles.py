@@ -88,6 +88,20 @@ def classifier():
         ("IT Manager, AI Ops", "IT", True),
         ("Director of Business Technology & AI Ops", "IT", True),
         ("Director, AI Governance & Responsible AI", "Legal", False),
+        # 2026-12-02: new titles that fell to "Other". Specific phrases only, never a lone word
+        # ("data", "assistant", "creative", "researcher" mean different jobs in different titles).
+        ("Senior Optimization Researcher", "Data Science & ML", True),
+        ("Data & Solutions Team Lead", "Data Engineering", True),  # manages data engineers
+        ("Product Builder", "Product", False),  # owns a product end to end, measured by revenue
+        ("Strategic Programs Manager", "Product", False),
+        ("Technical Support Specialist", "Sales & Customer Success", False),
+        ("Deal Desk Team Lead", "Sales & Customer Success", False),
+        ("Director Revenue Growth, easyplant", "Sales & Customer Success", False),
+        ("Social Media Manager", "Marketing", False),
+        ("Creative Director, Oasis", "Design", False),
+        ("Executive Assistant, CTO & Product", "Operations & Admin", False),  # not Product
+        ("Office Coordinator", "Operations & Admin", False),
+        ("IT Technical Support Specialist", "IT", True),  # "it" beats "technical support"
     ],
 )
 def test_role_category(classifier, title, category, is_tech):
