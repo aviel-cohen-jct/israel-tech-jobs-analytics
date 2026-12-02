@@ -1,0 +1,59 @@
+table daily_trend
+	lineageTag: 4dbc3bd6-c04f-4315-9d11-79eeb3aac58f
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 708af40f-9144-4134-9ddc-383de9464c88
+		summarizeBy: none
+		sourceColumn: date
+
+		variation Variation
+			isDefault
+			relationship: da826ff2-bcca-452e-9e38-67694f505f45
+			defaultHierarchy: LocalDateTable_48f7a10a-a376-4c73-821e-05df53e2b211.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column open_jobs
+		dataType: int64
+		formatString: 0
+		lineageTag: 574067f4-b4ea-4324-93d8-d1674ba395ad
+		summarizeBy: sum
+		sourceColumn: open_jobs
+
+		annotation SummarizationSetBy = Automatic
+
+	column opened
+		dataType: int64
+		formatString: 0
+		lineageTag: 3a447cb9-0ea7-45f6-a483-5518ba3aa999
+		summarizeBy: sum
+		sourceColumn: opened
+
+		annotation SummarizationSetBy = Automatic
+
+	column closed
+		dataType: int64
+		formatString: 0
+		lineageTag: 5a38dd78-98ca-4a07-8f18-f3d7e97ee898
+		summarizeBy: sum
+		sourceColumn: closed
+
+		annotation SummarizationSetBy = Automatic
+
+	partition daily_trend = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(NeonHost, "neondb"),
+				    analytics_daily_trend = Source{[Schema="analytics",Item="daily_trend"]}[Data]
+				in
+				    analytics_daily_trend
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

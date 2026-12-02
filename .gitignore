@@ -23,3 +23,9 @@ Thumbs.db
 # Local data dumps
 data/
 *.log
+
+# Power BI (dashboard/): commit the project as text (.pbip), never the data or the server address
+dashboard/*.pbix
+dashboard/**/.pbi/cache.abf
+dashboard/**/.pbi/localSettings.json
+dashboard/**/definition/expressions.tmdl

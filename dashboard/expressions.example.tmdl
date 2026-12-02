@@ -1,0 +1,7 @@
+expression NeonHost = "<YOUR-NEON-HOST>" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 781d575c-abfb-41f6-8e1b-cc4692b5462b
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+

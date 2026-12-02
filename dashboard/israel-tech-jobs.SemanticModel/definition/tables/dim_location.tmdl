@@ -1,0 +1,41 @@
+table dim_location
+	lineageTag: 8b53dfd7-8bb8-4070-a48d-23477079bdf7
+
+	column location_id
+		dataType: int64
+		formatString: 0
+		lineageTag: ad022ec7-b3bb-464c-b120-ea174d28b73a
+		summarizeBy: none
+		sourceColumn: location_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: 80225616-da95-4515-8857-311f87ff757b
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 82d3e2cd-88cb-4665-b1fc-ec33bc15ef50
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_location = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(NeonHost, "neondb"),
+				    analytics_dim_location = Source{[Schema="analytics",Item="dim_location"]}[Data]
+				in
+				    analytics_dim_location
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

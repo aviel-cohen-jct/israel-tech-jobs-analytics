@@ -1,0 +1,78 @@
+table data_freshness
+	lineageTag: 7edb1dbf-5d94-4036-86bb-875980f5e437
+
+	measure 'As Of Date' = ```
+			MAX(data_freshness[as_of_date])
+			
+			```
+		formatString: dd/mm/yyyy
+		lineageTag: 28f75f1c-875a-45c6-8160-ce9cc2b6de87
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	measure Subtitle = ```
+			"Data as of " & FORMAT(MAX(data_freshness[as_of_date]), "d mmm yyyy")
+			    & " · collected since " & FORMAT(MAX(data_freshness[data_since]), "d mmm yyyy")
+			
+			```
+		lineageTag: 06455efc-62d9-4ca2-8541-beed9170bb06
+
+	column as_of
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 69756495-83d7-4edb-b157-0e267a88c2d7
+		summarizeBy: none
+		sourceColumn: as_of
+
+		variation Variation
+			isDefault
+			relationship: 24ec03d3-cc84-4570-98ff-85772988ae80
+			defaultHierarchy: LocalDateTable_729f5637-125c-4f3f-82d2-f546ba3ad7fc.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column as_of_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 03817744-29d6-4e1a-9402-b1b6fd99551b
+		summarizeBy: none
+		sourceColumn: as_of_date
+
+		variation Variation
+			isDefault
+			relationship: 170301b3-1a8f-4ab8-811a-b78a01786659
+			defaultHierarchy: LocalDateTable_17ff1921-659c-46d4-b9b3-4e777875730a.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column data_since
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5f854026-2188-4fe6-ba7a-a2dc670af665
+		summarizeBy: none
+		sourceColumn: data_since
+
+		variation Variation
+			isDefault
+			relationship: 3541509f-1528-4cb7-8a7f-b7f635191d20
+			defaultHierarchy: LocalDateTable_0e6d495a-b85c-4cfd-b0d8-ef5ea6d82d7b.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition data_freshness = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(NeonHost, "neondb"),
+				    analytics_data_freshness = Source{[Schema="analytics",Item="data_freshness"]}[Data]
+				in
+				    analytics_data_freshness
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

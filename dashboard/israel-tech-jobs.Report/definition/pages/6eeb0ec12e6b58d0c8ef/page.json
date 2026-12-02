@@ -1,0 +1,20 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "6eeb0ec12e6b58d0c8ef",
+  "displayName": "Technologies",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visualInteractions": [
+    {
+      "source": "2cb6f0a028c973b8b502",
+      "target": "72ff20290e7ec5bb3dd0",
+      "type": "DataFilter"
+    },
+    {
+      "source": "2cb6f0a028c973b8b502",
+      "target": "8a75c93e2c93991bfa1b",
+      "type": "NoFilter"
+    }
+  ]
+}

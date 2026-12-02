@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "israel-tech-jobs"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4b6ed0b2-e93c-410b-98dd-a0d1cb2d1c95"
+  }
+}

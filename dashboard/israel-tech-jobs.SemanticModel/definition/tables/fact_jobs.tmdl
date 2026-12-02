@@ -1,0 +1,252 @@
+table fact_jobs
+	lineageTag: 3310a9b2-5388-43e2-8069-21bd34010fed
+
+	measure 'Open Jobs' = CALCULATE(COUNTROWS(fact_jobs), fact_jobs[is_active] = TRUE()) +0
+		formatString: 0
+		lineageTag: bedacbe8-14d5-4534-a467-1cbb70a2db75
+
+	measure 'Open Tech Jobs' = CALCULATE(COUNTROWS(fact_jobs), fact_jobs[is_active] = TRUE(), fact_jobs[is_tech] = TRUE()) +0
+		formatString: 0
+		lineageTag: 161baca2-fc7e-4176-bef7-ce83da2ed08b
+
+	measure 'Hiring Companies' = CALCULATE(DISTINCTCOUNT(fact_jobs[company_id]), fact_jobs[is_active] = TRUE()) +0
+		formatString: 0
+		lineageTag: ad16d1e9-ca87-43fa-8bca-24313ffa3a3d
+
+	measure 'Opened Last 7 Days' = CALCULATE(COUNTROWS(fact_jobs), fact_jobs[opened_last_7_days] = TRUE()) + 0
+		formatString: 0
+		lineageTag: b55ac919-6988-4277-9727-285744a93d85
+
+	measure 'Closed Last 7 Days' = CALCULATE(COUNTROWS(fact_jobs), fact_jobs[closed_last_7_days] = TRUE()) +0
+		formatString: 0
+		lineageTag: 22c3518f-c9c7-4ad3-81af-c5b0d47151bd
+
+	measure 'Base Jobs' = ```
+			CALCULATE([Open Jobs], REMOVEFILTERS(dim_technology))
+			
+			
+			```
+		formatString: 0
+		lineageTag: d14f6ad6-4d0f-4b25-9ea0-9129de4b18d7
+
+	measure 'Pct of Base' = ```
+			DIVIDE([Open Jobs], [Base Jobs])
+			
+			
+			```
+		formatString: 0%;-0%;0%
+		lineageTag: 04ff92b4-1351-48c4-8339-0062e1aa02af
+
+	measure 'Base Label' = ```
+			"Based on " & FORMAT([Base Jobs], "#,0") & " open jobs · orange = AI skills and tools"
+			
+			```
+		lineageTag: ceed8764-c005-4fb6-a3e5-fa9cbfa9b25e
+
+	measure 'AI Jobs' = CALCULATE([Open Jobs], dim_technology[category] IN {"AI & ML", "AI Coding Tools"}) + 0
+		formatString: 0
+		lineageTag: 4e969188-7562-4900-8916-1736c5c596a2
+
+	measure 'AI Share' = DIVIDE([AI Jobs], [Base Jobs])
+		formatString: 0%;-0%;0%
+		lineageTag: 2e9fb1f4-15be-48f1-946f-d081931f3e1b
+
+	measure 'Hybrid Jobs Share' =
+			
+			DIVIDE(
+			    CALCULATE([Open Jobs], dim_company[mentions_hybrid] = TRUE()),
+			    [Open Jobs]
+			)
+		formatString: 0
+		lineageTag: 8e3d49a4-881c-4ddb-8a9b-1d8ba9d23a30
+
+	measure 'Hybrid Headline' = ```
+			
+			[Hybrid Companies] & " of " & [Hiring Companies] & " companies mention hybrid work"
+			
+			```
+		lineageTag: c09f8a82-81e9-43c7-bec0-741b51876f7a
+
+	measure 'Hybrid Subline' = ```
+			
+			"covering " & FORMAT([Hybrid Jobs Share], "0%") & " of open jobs"
+			
+			```
+		lineageTag: 9a6937c5-87eb-4cab-b557-4f45a3bb4f05
+
+	measure 'Hybrid Companies' = ```
+			
+			CALCULATE(
+			    DISTINCTCOUNT(fact_jobs[company_id]),
+			    fact_jobs[is_active] = TRUE(),
+			    dim_company[mentions_hybrid] = TRUE()
+			) + 0
+			
+			```
+		formatString: 0
+		lineageTag: cd187be8-c5b7-4673-a64e-c60aff028710
+
+	measure 'Hybrid Count' = ```
+			[Hybrid Companies] & " of " & [Hiring Companies]
+			
+			```
+		lineageTag: f9a23891-5ca5-4e30-a2db-974f20acd68f
+
+	column job_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 274f283c-5154-4f40-b511-d366dfea2066
+		summarizeBy: none
+		sourceColumn: job_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column company_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 81d5f0ff-fc05-4a59-85f5-4b7464941cb2
+		summarizeBy: none
+		sourceColumn: company_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column location_id
+		dataType: int64
+		formatString: 0
+		lineageTag: be4897fb-bb4b-4835-92f2-df9e75b8f795
+		summarizeBy: none
+		sourceColumn: location_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column title
+		dataType: string
+		lineageTag: e192d56f-0a1e-40f8-9c0a-d4fb20967b09
+		summarizeBy: none
+		sourceColumn: title
+
+		annotation SummarizationSetBy = Automatic
+
+	column role_category
+		dataType: string
+		lineageTag: cd3b1ac6-7ec2-42a9-a7e7-f4cce5068fd2
+		summarizeBy: none
+		sourceColumn: role_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_tech
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 642e1826-0c96-4c2f-8027-7ee43f713244
+		summarizeBy: none
+		sourceColumn: is_tech
+
+		annotation SummarizationSetBy = Automatic
+
+	column seniority
+		dataType: string
+		lineageTag: d33f4345-456c-41f7-b704-c114f85f5092
+		summarizeBy: none
+		sourceColumn: seniority
+
+		annotation SummarizationSetBy = Automatic
+
+	column employment_type
+		dataType: string
+		lineageTag: 63db2bce-eb7a-4f43-87f6-7297f9c5bb49
+		summarizeBy: none
+		sourceColumn: employment_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_active
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 6e47b7da-41e0-4450-a37e-383322681d3a
+		summarizeBy: none
+		sourceColumn: is_active
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_seen_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 6f4d8134-b0ab-40bd-8996-06bed5831e94
+		summarizeBy: none
+		sourceColumn: first_seen_date
+
+		variation Variation
+			isDefault
+			relationship: fa51689d-6f30-452b-9557-afa41199697c
+			defaultHierarchy: LocalDateTable_774c1a2d-3c80-43cd-ba24-f8de26a5632b.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column closed_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 10b02953-7f25-4f6b-9a8b-9334664267fc
+		summarizeBy: none
+		sourceColumn: closed_date
+
+		variation Variation
+			isDefault
+			relationship: 95f5351d-f199-41a8-8b8b-760f28372bc2
+			defaultHierarchy: LocalDateTable_33f01a05-c537-4944-91c9-4688d88dce99.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column days_open
+		dataType: int64
+		formatString: 0
+		lineageTag: aa4e6a4d-a37b-4750-bd83-b3f46601bec1
+		summarizeBy: sum
+		sourceColumn: days_open
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_open_exact
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: dd51f508-bd30-4042-bc0c-c55ced1d9151
+		summarizeBy: none
+		sourceColumn: days_open_exact
+
+		annotation SummarizationSetBy = Automatic
+
+	column opened_last_7_days
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 7724bb45-5219-4f68-95d6-9300d8a937ee
+		summarizeBy: none
+		sourceColumn: opened_last_7_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column closed_last_7_days
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: f1c7071d-9740-408a-8d84-5de6c04b8de5
+		summarizeBy: none
+		sourceColumn: closed_last_7_days
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_jobs = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(NeonHost, "neondb"),
+				    analytics_fact_jobs = Source{[Schema="analytics",Item="fact_jobs"]}[Data]
+				in
+				    analytics_fact_jobs
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+
