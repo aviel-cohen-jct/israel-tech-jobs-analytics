@@ -60,13 +60,6 @@ table fact_jobs
 		formatString: 0
 		lineageTag: 8e3d49a4-881c-4ddb-8a9b-1d8ba9d23a30
 
-	measure 'Hybrid Headline' = ```
-			
-			[Hybrid Companies] & " of " & [Hiring Companies] & " companies mention hybrid work"
-			
-			```
-		lineageTag: c09f8a82-81e9-43c7-bec0-741b51876f7a
-
 	measure 'Hybrid Subline' = ```
 			
 			"covering " & FORMAT([Hybrid Jobs Share], "0%") & " of open jobs"
@@ -176,11 +169,6 @@ table fact_jobs
 		summarizeBy: none
 		sourceColumn: first_seen_date
 
-		variation Variation
-			isDefault
-			relationship: fa51689d-6f30-452b-9557-afa41199697c
-			defaultHierarchy: LocalDateTable_774c1a2d-3c80-43cd-ba24-f8de26a5632b.'Date Hierarchy'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
@@ -191,11 +179,6 @@ table fact_jobs
 		lineageTag: 10b02953-7f25-4f6b-9a8b-9334664267fc
 		summarizeBy: none
 		sourceColumn: closed_date
-
-		variation Variation
-			isDefault
-			relationship: 95f5351d-f199-41a8-8b8b-760f28372bc2
-			defaultHierarchy: LocalDateTable_33f01a05-c537-4944-91c9-4688d88dce99.'Date Hierarchy'
 
 		annotation SummarizationSetBy = Automatic
 

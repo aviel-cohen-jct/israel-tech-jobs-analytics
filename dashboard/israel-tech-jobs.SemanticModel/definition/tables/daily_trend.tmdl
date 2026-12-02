@@ -8,11 +8,6 @@ table daily_trend
 		summarizeBy: none
 		sourceColumn: date
 
-		variation Variation
-			isDefault
-			relationship: da826ff2-bcca-452e-9e38-67694f505f45
-			defaultHierarchy: LocalDateTable_48f7a10a-a376-4c73-821e-05df53e2b211.'Date Hierarchy'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date

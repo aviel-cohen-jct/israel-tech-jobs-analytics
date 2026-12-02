@@ -1,38 +1,3 @@
-relationship fa51689d-6f30-452b-9557-afa41199697c
-	joinOnDateBehavior: datePartOnly
-	fromColumn: fact_jobs.first_seen_date
-	toColumn: LocalDateTable_774c1a2d-3c80-43cd-ba24-f8de26a5632b.Date
-
-relationship 95f5351d-f199-41a8-8b8b-760f28372bc2
-	joinOnDateBehavior: datePartOnly
-	fromColumn: fact_jobs.closed_date
-	toColumn: LocalDateTable_33f01a05-c537-4944-91c9-4688d88dce99.Date
-
-relationship 24ec03d3-cc84-4570-98ff-85772988ae80
-	joinOnDateBehavior: datePartOnly
-	fromColumn: data_freshness.as_of
-	toColumn: LocalDateTable_729f5637-125c-4f3f-82d2-f546ba3ad7fc.Date
-
-relationship 170301b3-1a8f-4ab8-811a-b78a01786659
-	joinOnDateBehavior: datePartOnly
-	fromColumn: data_freshness.as_of_date
-	toColumn: LocalDateTable_17ff1921-659c-46d4-b9b3-4e777875730a.Date
-
-relationship 3541509f-1528-4cb7-8a7f-b7f635191d20
-	joinOnDateBehavior: datePartOnly
-	fromColumn: data_freshness.data_since
-	toColumn: LocalDateTable_0e6d495a-b85c-4cfd-b0d8-ef5ea6d82d7b.Date
-
-relationship 2ab6c3a6-0690-4c89-85ef-7f5c6831935c
-	joinOnDateBehavior: datePartOnly
-	fromColumn: dim_date.week_start
-	toColumn: LocalDateTable_7ceceb1f-56e0-4075-aae9-464f96268fe7.Date
-
-relationship da826ff2-bcca-452e-9e38-67694f505f45
-	joinOnDateBehavior: datePartOnly
-	fromColumn: daily_trend.date
-	toColumn: LocalDateTable_48f7a10a-a376-4c73-821e-05df53e2b211.Date
-
 relationship AutoDetected_d255c967-bd5f-4abe-9750-0f90e5d3a75f
 	crossFilteringBehavior: bothDirections
 	fromColumn: bridge_job_technologies.job_id

@@ -24,11 +24,6 @@ table data_freshness
 		summarizeBy: none
 		sourceColumn: as_of
 
-		variation Variation
-			isDefault
-			relationship: 24ec03d3-cc84-4570-98ff-85772988ae80
-			defaultHierarchy: LocalDateTable_729f5637-125c-4f3f-82d2-f546ba3ad7fc.'Date Hierarchy'
-
 		annotation SummarizationSetBy = Automatic
 
 	column as_of_date
@@ -37,11 +32,6 @@ table data_freshness
 		lineageTag: 03817744-29d6-4e1a-9402-b1b6fd99551b
 		summarizeBy: none
 		sourceColumn: as_of_date
-
-		variation Variation
-			isDefault
-			relationship: 170301b3-1a8f-4ab8-811a-b78a01786659
-			defaultHierarchy: LocalDateTable_17ff1921-659c-46d4-b9b3-4e777875730a.'Date Hierarchy'
 
 		annotation SummarizationSetBy = Automatic
 
@@ -53,11 +43,6 @@ table data_freshness
 		lineageTag: 5f854026-2188-4fe6-ba7a-a2dc670af665
 		summarizeBy: none
 		sourceColumn: data_since
-
-		variation Variation
-			isDefault
-			relationship: 3541509f-1528-4cb7-8a7f-b7f635191d20
-			defaultHierarchy: LocalDateTable_0e6d495a-b85c-4cfd-b0d8-ef5ea6d82d7b.'Date Hierarchy'
 
 		annotation SummarizationSetBy = Automatic
 

@@ -7,28 +7,20 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation __PBI_TimeIntelligenceEnabled = 1
+annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_QueryOrder = ["fact_jobs","data_freshness","dim_company","dim_date","dim_location","dim_technology","bridge_job_technologies","daily_trend","NeonHost"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
 ref table fact_jobs
-ref table DateTableTemplate_f7de8931-b672-492b-940b-030cb9a7d394
-ref table LocalDateTable_774c1a2d-3c80-43cd-ba24-f8de26a5632b
-ref table LocalDateTable_33f01a05-c537-4944-91c9-4688d88dce99
 ref table data_freshness
-ref table LocalDateTable_729f5637-125c-4f3f-82d2-f546ba3ad7fc
-ref table LocalDateTable_17ff1921-659c-46d4-b9b3-4e777875730a
-ref table LocalDateTable_0e6d495a-b85c-4cfd-b0d8-ef5ea6d82d7b
 ref table dim_company
 ref table dim_date
-ref table LocalDateTable_7ceceb1f-56e0-4075-aae9-464f96268fe7
 ref table dim_location
 ref table dim_technology
 ref table bridge_job_technologies
 ref table daily_trend
-ref table LocalDateTable_48f7a10a-a376-4c73-821e-05df53e2b211
 
 ref cultureInfo en-US
 

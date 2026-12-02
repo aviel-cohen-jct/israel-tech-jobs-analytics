@@ -45,11 +45,6 @@ table dim_date
 		summarizeBy: none
 		sourceColumn: week_start
 
-		variation Variation
-			isDefault
-			relationship: 2ab6c3a6-0690-4c89-85ef-7f5c6831935c
-			defaultHierarchy: LocalDateTable_7ceceb1f-56e0-4075-aae9-464f96268fe7.'Date Hierarchy'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
