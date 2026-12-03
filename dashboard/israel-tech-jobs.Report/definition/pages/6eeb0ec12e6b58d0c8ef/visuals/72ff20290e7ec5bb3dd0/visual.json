@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "72ff20290e7ec5bb3dd0",
   "position": {
     "x": 63.333333333333336,
@@ -329,6 +329,34 @@
             }
           ]
         }
+      },
+      {
+        "name": "9d7be75e7aaf409120f5",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_jobs"
+              }
+            },
+            "Property": "Open Jobs"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "e12975052c6ca6deb617",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_jobs"
+              }
+            },
+            "Property": "Pct of Base"
+          }
+        },
+        "type": "Advanced"
       }
     ]
   }

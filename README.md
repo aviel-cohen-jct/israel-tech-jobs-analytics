@@ -2,16 +2,17 @@
 
 **An end-to-end data platform that collects job postings from a range of Israeli tech companies, processes and classifies them, and provides insights through a Power BI dashboard and a REST API.**
 
-<!-- Screenshot: the Overview page -->
+![Dashboard: overview](docs/images/dashboard-overview.png)
 
 ## What the data shows
 
 - **Just over half of the openings are in engineering and data.** The rest are business roles, led by product management. Even at tech companies, nearly every other opening is not a development job.
-- **Almost a third of the openings ask for AI skills.** LLM is already the third most requested technology, right after AWS and Python.
-- **We identified two main types of AI roles.** Data scientists, who develop and train models, and AI engineers, who build products on top of language models. **AI engineering already has its own toolkit:** every one of its postings mentions LLM, and most also mention LangChain and RAG.
-- **Just over half of the companies mention hybrid work in their postings,** and those companies account for just over half of the openings.
+- **Almost a third of the openings ask for AI skills.** LLM is already among the four most requested technologies, alongside AWS, Python and Kubernetes.
+- **About half of the companies mention hybrid work,** and together they account for about half of the openings.
 
-<!-- Screenshot: the Technologies page -->
+![Dashboard: technologies](docs/images/dashboard-technologies.png)
+
+![Dashboard: companies](docs/images/dashboard-companies.png)
 
 ## How it works
 
